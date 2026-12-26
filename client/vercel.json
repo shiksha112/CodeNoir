@@ -2,15 +2,15 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://codenoir-api.onrender.com/api/:path*"
+      "destination": "https://codenoir.onrender.com/api/:path*"
     },
     {
       "source": "/healthz",
-      "destination": "https://codenoir-api.onrender.com/healthz"
+      "destination": "https://codenoir.onrender.com/healthz"
     },
     {
       "source": "/readyz",
-      "destination": "https://codenoir-api.onrender.com/readyz"
+      "destination": "https://codenoir.onrender.com/readyz"
     },
     {
       "source": "/(.*)",
