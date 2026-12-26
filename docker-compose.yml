@@ -1,0 +1,36 @@
+x-env: &app
+  NODE_ENV: production
+  MONGO_URI: mongodb://mongo:27017/codenoir
+  JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+  CLIENT_URL: http://localhost:8080
+  TRUST_PROXY: "1"
+services:
+  mongo:
+    image: mongo:7
+    volumes: [records:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  seed:
+    build: ./server
+    environment: *app
+    command: ["sh","-c","npm run migrate:phase6 && npm run seed:prod"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+  server:
+    build: ./server
+    environment: *app
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+  client:
+    build: ./client
+    ports: ["8080:80"]
+    depends_on:
+      server:
+        condition: service_healthy
+volumes:
+  records: {}

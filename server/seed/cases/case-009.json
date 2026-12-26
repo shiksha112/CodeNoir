@@ -1,0 +1,1758 @@
+{
+  "caseId": "case-009",
+  "order": 9,
+  "title": "The Getaway Route",
+  "topic": "Graph",
+  "story": "A courier left Vault (A), crossed Dock (F) on the second hop and stopped at a private hideout on hop three. Each hideout admits only its owner. Roads are bidirectional. A to H index the roads array from zero. Each string lists the adjacent letters in inspection order.",
+  "setting": "South Basin · 02:10",
+  "tagline": "Three hops from the vault. A single gate opened.",
+  "suspects": [
+    {
+      "id": "s1",
+      "name": "Enid Holt",
+      "role": "Loft D",
+      "statement": "My shortest route takes two hops.",
+      "avatarSeed": "Enid Holt"
+    },
+    {
+      "id": "s2",
+      "name": "Finn Gray",
+      "role": "Dock F",
+      "statement": "My gate is two hops from A.",
+      "avatarSeed": "Finn Gray"
+    },
+    {
+      "id": "s3",
+      "name": "Gia Banks",
+      "role": "Hotel G",
+      "statement": "My shortest route takes three hops.",
+      "avatarSeed": "Gia Banks"
+    },
+    {
+      "id": "s4",
+      "name": "Hal West",
+      "role": "Hangar H",
+      "statement": "My shortest route takes two hops.",
+      "avatarSeed": "Hal West"
+    }
+  ],
+  "difficulty": "Chief",
+  "unlockRank": "Chief",
+  "isPublished": true,
+  "contentVersion": 1,
+  "xpReward": 450,
+  "actionPoints": 5,
+  "concept": {
+    "name": "Graph",
+    "summary": "BFS serves a queue in discovery order. Marking neighbors on enqueue gives shortest hop counts on an unweighted map."
+  },
+  "solution": {
+    "culprit": "s4",
+    "reasoning": "The courier took A, C, F, H. Only H can follow F on a third hop to a private hideout. Hal alone controls H and lied about its distance."
+  },
+  "replay": {
+    "language": "java",
+    "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    String[] roads = {\"BC\",\"ADE\",\"AF\",\"B\",\"BG\",\"CH\",\"E\",\"F\"};\n    int[] dist = new int[8]; Arrays.fill(dist,-1);\n    Queue<Character> q = new ArrayDeque<>();\n    StringJoiner log = new StringJoiner(\",\");\n    dist[0]=0; q.offer('A');\n    while(!q.isEmpty()){\n      char u=q.remove();\n      log.add(\"\"+u);\n      for(char v:roads[u-'A'].toCharArray()){\n        if(dist[v-'A']!=-1) continue;\n        dist[v-'A']=dist[u-'A']+1;\n        q.offer(v);\n      }\n    }\n    StringJoiner report = new StringJoiner(\",\");\n    for(int i=0;i<8;i++) report.add(\"\"+(char)('A'+i)+\"=\"+dist[i]);\n    System.out.println(\"order:\"+log+\"|dist:\"+report);\n  }\n}",
+    "static": {
+      "graphs": {
+        "map": {
+          "nodes": [
+            {
+              "id": "A",
+              "label": "Vault",
+              "x": 50,
+              "y": 10
+            },
+            {
+              "id": "B",
+              "label": "Market",
+              "x": 22,
+              "y": 30
+            },
+            {
+              "id": "C",
+              "label": "Pier",
+              "x": 75,
+              "y": 30
+            },
+            {
+              "id": "D",
+              "label": "Loft",
+              "x": 10,
+              "y": 60,
+              "suspectId": "s1"
+            },
+            {
+              "id": "E",
+              "label": "Mill",
+              "x": 39,
+              "y": 57
+            },
+            {
+              "id": "F",
+              "label": "Dock",
+              "x": 75,
+              "y": 57,
+              "suspectId": "s2"
+            },
+            {
+              "id": "G",
+              "label": "Hotel",
+              "x": 39,
+              "y": 86,
+              "suspectId": "s3"
+            },
+            {
+              "id": "H",
+              "label": "Hangar",
+              "x": 85,
+              "y": 86,
+              "suspectId": "s4"
+            }
+          ],
+          "edges": [
+            {
+              "from": "A",
+              "to": "B"
+            },
+            {
+              "from": "A",
+              "to": "C"
+            },
+            {
+              "from": "B",
+              "to": "D"
+            },
+            {
+              "from": "B",
+              "to": "E"
+            },
+            {
+              "from": "C",
+              "to": "F"
+            },
+            {
+              "from": "E",
+              "to": "G"
+            },
+            {
+              "from": "F",
+              "to": "H"
+            }
+          ],
+          "directed": false
+        }
+      }
+    },
+    "algorithm": {
+      "kind": "bfs",
+      "start": "A"
+    },
+    "expectedOutput": "order:A,B,C,D,E,F,G,H|dist:A=0,B=1,C=1,D=2,E=2,F=2,G=3,H=3",
+    "finalState": "order:A,B,C,D,E,F,G,H|dist:A=0,B=1,C=1,D=2,E=2,F=2,G=3,H=3",
+    "steps": [
+      {
+        "step": 1,
+        "line": 6,
+        "event": "start",
+        "note": "The vault alarm starts the clock.",
+        "keyMoment": false,
+        "vars": {},
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "unvisited",
+              "B": "unvisited",
+              "C": "unvisited",
+              "D": "unvisited",
+              "E": "unvisited",
+              "F": "unvisited",
+              "G": "unvisited",
+              "H": "unvisited"
+            },
+            "ref": "map"
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": []
+          }
+        ]
+      },
+      {
+        "step": 2,
+        "line": 8,
+        "event": "enqueue",
+        "note": "Vault enters the queue at distance zero.",
+        "keyMoment": false,
+        "vars": {
+          "dist": {
+            "A": 0
+          }
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "frontier",
+              "B": "unvisited",
+              "C": "unvisited",
+              "D": "unvisited",
+              "E": "unvisited",
+              "F": "unvisited",
+              "G": "unvisited",
+              "H": "unvisited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "A",
+              "kind": "frontier"
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "A"
+              }
+            ],
+            "highlight": {
+              "index": 0,
+              "kind": "enqueue"
+            }
+          }
+        ]
+      },
+      {
+        "step": 3,
+        "line": 10,
+        "event": "dequeue",
+        "note": "Check the oldest location in the queue.",
+        "keyMoment": false,
+        "vars": {
+          "u": "A",
+          "dist": {
+            "A": 0
+          },
+          "order": "A"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visiting",
+              "B": "unvisited",
+              "C": "unvisited",
+              "D": "unvisited",
+              "E": "unvisited",
+              "F": "unvisited",
+              "G": "unvisited",
+              "H": "unvisited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "A",
+              "kind": "visiting"
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [],
+            "highlight": {
+              "index": 0,
+              "kind": "dequeue"
+            }
+          }
+        ]
+      },
+      {
+        "step": 4,
+        "line": 15,
+        "event": "enqueue",
+        "note": "Road A to B sets distance 1.",
+        "keyMoment": false,
+        "vars": {
+          "u": "A",
+          "dist": {
+            "A": 0,
+            "B": 1
+          },
+          "order": "A"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visiting",
+              "B": "frontier",
+              "C": "unvisited",
+              "D": "unvisited",
+              "E": "unvisited",
+              "F": "unvisited",
+              "G": "unvisited",
+              "H": "unvisited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "B",
+              "kind": "frontier",
+              "edge": ["A", "B"]
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "B"
+              }
+            ],
+            "highlight": {
+              "index": 0,
+              "kind": "enqueue"
+            }
+          }
+        ]
+      },
+      {
+        "step": 5,
+        "line": 15,
+        "event": "enqueue",
+        "note": "Road A to C sets distance 1.",
+        "keyMoment": false,
+        "vars": {
+          "u": "A",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1
+          },
+          "order": "A"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visiting",
+              "B": "frontier",
+              "C": "frontier",
+              "D": "unvisited",
+              "E": "unvisited",
+              "F": "unvisited",
+              "G": "unvisited",
+              "H": "unvisited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "C",
+              "kind": "frontier",
+              "edge": ["A", "C"]
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "B"
+              },
+              {
+                "value": "C"
+              }
+            ],
+            "highlight": {
+              "index": 1,
+              "kind": "enqueue"
+            }
+          }
+        ]
+      },
+      {
+        "step": 6,
+        "line": 12,
+        "event": "mark",
+        "note": "All roads from A are checked.",
+        "keyMoment": false,
+        "vars": {
+          "u": "A",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1
+          },
+          "order": "A"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "frontier",
+              "C": "frontier",
+              "D": "unvisited",
+              "E": "unvisited",
+              "F": "unvisited",
+              "G": "unvisited",
+              "H": "unvisited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "A",
+              "kind": "visited"
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "B"
+              },
+              {
+                "value": "C"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "step": 7,
+        "line": 10,
+        "event": "dequeue",
+        "note": "Check the oldest location in the queue.",
+        "keyMoment": false,
+        "vars": {
+          "u": "B",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1
+          },
+          "order": "A,B"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visiting",
+              "C": "frontier",
+              "D": "unvisited",
+              "E": "unvisited",
+              "F": "unvisited",
+              "G": "unvisited",
+              "H": "unvisited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "B",
+              "kind": "visiting"
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "C"
+              }
+            ],
+            "highlight": {
+              "index": 0,
+              "kind": "dequeue"
+            }
+          }
+        ]
+      },
+      {
+        "step": 8,
+        "line": 15,
+        "event": "enqueue",
+        "note": "Road B to D sets distance 2.",
+        "keyMoment": false,
+        "vars": {
+          "u": "B",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2
+          },
+          "order": "A,B"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visiting",
+              "C": "frontier",
+              "D": "frontier",
+              "E": "unvisited",
+              "F": "unvisited",
+              "G": "unvisited",
+              "H": "unvisited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "D",
+              "kind": "frontier",
+              "edge": ["B", "D"]
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "C"
+              },
+              {
+                "value": "D"
+              }
+            ],
+            "highlight": {
+              "index": 1,
+              "kind": "enqueue"
+            }
+          }
+        ]
+      },
+      {
+        "step": 9,
+        "line": 15,
+        "event": "enqueue",
+        "note": "Road B to E sets distance 2.",
+        "keyMoment": false,
+        "vars": {
+          "u": "B",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2,
+            "E": 2
+          },
+          "order": "A,B"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visiting",
+              "C": "frontier",
+              "D": "frontier",
+              "E": "frontier",
+              "F": "unvisited",
+              "G": "unvisited",
+              "H": "unvisited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "E",
+              "kind": "frontier",
+              "edge": ["B", "E"]
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "C"
+              },
+              {
+                "value": "D"
+              },
+              {
+                "value": "E"
+              }
+            ],
+            "highlight": {
+              "index": 2,
+              "kind": "enqueue"
+            }
+          }
+        ]
+      },
+      {
+        "step": 10,
+        "line": 12,
+        "event": "mark",
+        "note": "All roads from B are checked.",
+        "keyMoment": false,
+        "vars": {
+          "u": "B",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2,
+            "E": 2
+          },
+          "order": "A,B"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visited",
+              "C": "frontier",
+              "D": "frontier",
+              "E": "frontier",
+              "F": "unvisited",
+              "G": "unvisited",
+              "H": "unvisited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "B",
+              "kind": "visited"
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "C"
+              },
+              {
+                "value": "D"
+              },
+              {
+                "value": "E"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "step": 11,
+        "line": 10,
+        "event": "dequeue",
+        "note": "Check the oldest location in the queue.",
+        "keyMoment": false,
+        "vars": {
+          "u": "C",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2,
+            "E": 2
+          },
+          "order": "A,B,C"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visited",
+              "C": "visiting",
+              "D": "frontier",
+              "E": "frontier",
+              "F": "unvisited",
+              "G": "unvisited",
+              "H": "unvisited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "C",
+              "kind": "visiting"
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "D"
+              },
+              {
+                "value": "E"
+              }
+            ],
+            "highlight": {
+              "index": 0,
+              "kind": "dequeue"
+            }
+          }
+        ]
+      },
+      {
+        "step": 12,
+        "line": 15,
+        "event": "enqueue",
+        "note": "Road C to F sets distance 2.",
+        "keyMoment": false,
+        "vars": {
+          "u": "C",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2,
+            "E": 2,
+            "F": 2
+          },
+          "order": "A,B,C"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visited",
+              "C": "visiting",
+              "D": "frontier",
+              "E": "frontier",
+              "F": "frontier",
+              "G": "unvisited",
+              "H": "unvisited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "F",
+              "kind": "frontier",
+              "edge": ["C", "F"]
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "D"
+              },
+              {
+                "value": "E"
+              },
+              {
+                "value": "F"
+              }
+            ],
+            "highlight": {
+              "index": 2,
+              "kind": "enqueue"
+            }
+          }
+        ]
+      },
+      {
+        "step": 13,
+        "line": 12,
+        "event": "mark",
+        "note": "All roads from C are checked.",
+        "keyMoment": false,
+        "vars": {
+          "u": "C",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2,
+            "E": 2,
+            "F": 2
+          },
+          "order": "A,B,C"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visited",
+              "C": "visited",
+              "D": "frontier",
+              "E": "frontier",
+              "F": "frontier",
+              "G": "unvisited",
+              "H": "unvisited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "C",
+              "kind": "visited"
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "D"
+              },
+              {
+                "value": "E"
+              },
+              {
+                "value": "F"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "step": 14,
+        "line": 10,
+        "event": "dequeue",
+        "note": "Check the oldest location in the queue.",
+        "keyMoment": false,
+        "vars": {
+          "u": "D",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2,
+            "E": 2,
+            "F": 2
+          },
+          "order": "A,B,C,D"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visited",
+              "C": "visited",
+              "D": "visiting",
+              "E": "frontier",
+              "F": "frontier",
+              "G": "unvisited",
+              "H": "unvisited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "D",
+              "kind": "visiting"
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "E"
+              },
+              {
+                "value": "F"
+              }
+            ],
+            "highlight": {
+              "index": 0,
+              "kind": "dequeue"
+            }
+          }
+        ]
+      },
+      {
+        "step": 15,
+        "line": 12,
+        "event": "mark",
+        "note": "All roads from D are checked.",
+        "keyMoment": false,
+        "vars": {
+          "u": "D",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2,
+            "E": 2,
+            "F": 2
+          },
+          "order": "A,B,C,D"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visited",
+              "C": "visited",
+              "D": "visited",
+              "E": "frontier",
+              "F": "frontier",
+              "G": "unvisited",
+              "H": "unvisited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "D",
+              "kind": "visited"
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "E"
+              },
+              {
+                "value": "F"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "step": 16,
+        "line": 10,
+        "event": "dequeue",
+        "note": "Check the oldest location in the queue.",
+        "keyMoment": false,
+        "vars": {
+          "u": "E",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2,
+            "E": 2,
+            "F": 2
+          },
+          "order": "A,B,C,D,E"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visited",
+              "C": "visited",
+              "D": "visited",
+              "E": "visiting",
+              "F": "frontier",
+              "G": "unvisited",
+              "H": "unvisited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "E",
+              "kind": "visiting"
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "F"
+              }
+            ],
+            "highlight": {
+              "index": 0,
+              "kind": "dequeue"
+            }
+          }
+        ]
+      },
+      {
+        "step": 17,
+        "line": 15,
+        "event": "enqueue",
+        "note": "Road E to G sets distance 3.",
+        "keyMoment": false,
+        "vars": {
+          "u": "E",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2,
+            "E": 2,
+            "F": 2,
+            "G": 3
+          },
+          "order": "A,B,C,D,E"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visited",
+              "C": "visited",
+              "D": "visited",
+              "E": "visiting",
+              "F": "frontier",
+              "G": "frontier",
+              "H": "unvisited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "G",
+              "kind": "frontier",
+              "edge": ["E", "G"]
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "F"
+              },
+              {
+                "value": "G"
+              }
+            ],
+            "highlight": {
+              "index": 1,
+              "kind": "enqueue"
+            }
+          }
+        ]
+      },
+      {
+        "step": 18,
+        "line": 12,
+        "event": "mark",
+        "note": "All roads from E are checked.",
+        "keyMoment": false,
+        "vars": {
+          "u": "E",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2,
+            "E": 2,
+            "F": 2,
+            "G": 3
+          },
+          "order": "A,B,C,D,E"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visited",
+              "C": "visited",
+              "D": "visited",
+              "E": "visited",
+              "F": "frontier",
+              "G": "frontier",
+              "H": "unvisited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "E",
+              "kind": "visited"
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "F"
+              },
+              {
+                "value": "G"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "step": 19,
+        "line": 10,
+        "event": "dequeue",
+        "note": "Check the oldest location in the queue.",
+        "keyMoment": false,
+        "vars": {
+          "u": "F",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2,
+            "E": 2,
+            "F": 2,
+            "G": 3
+          },
+          "order": "A,B,C,D,E,F"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visited",
+              "C": "visited",
+              "D": "visited",
+              "E": "visited",
+              "F": "visiting",
+              "G": "frontier",
+              "H": "unvisited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "F",
+              "kind": "visiting"
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "G"
+              }
+            ],
+            "highlight": {
+              "index": 0,
+              "kind": "dequeue"
+            }
+          }
+        ]
+      },
+      {
+        "step": 20,
+        "line": 15,
+        "event": "enqueue",
+        "note": "Road F to H sets distance 3.",
+        "keyMoment": true,
+        "vars": {
+          "u": "F",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2,
+            "E": 2,
+            "F": 2,
+            "G": 3,
+            "H": 3
+          },
+          "order": "A,B,C,D,E,F"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visited",
+              "C": "visited",
+              "D": "visited",
+              "E": "visited",
+              "F": "visiting",
+              "G": "frontier",
+              "H": "frontier"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "H",
+              "kind": "frontier",
+              "edge": ["F", "H"]
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "G"
+              },
+              {
+                "value": "H"
+              }
+            ],
+            "highlight": {
+              "index": 1,
+              "kind": "enqueue"
+            }
+          }
+        ]
+      },
+      {
+        "step": 21,
+        "line": 12,
+        "event": "mark",
+        "note": "All roads from F are checked.",
+        "keyMoment": false,
+        "vars": {
+          "u": "F",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2,
+            "E": 2,
+            "F": 2,
+            "G": 3,
+            "H": 3
+          },
+          "order": "A,B,C,D,E,F"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visited",
+              "C": "visited",
+              "D": "visited",
+              "E": "visited",
+              "F": "visited",
+              "G": "frontier",
+              "H": "frontier"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "F",
+              "kind": "visited"
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "G"
+              },
+              {
+                "value": "H"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "step": 22,
+        "line": 10,
+        "event": "dequeue",
+        "note": "Check the oldest location in the queue.",
+        "keyMoment": false,
+        "vars": {
+          "u": "G",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2,
+            "E": 2,
+            "F": 2,
+            "G": 3,
+            "H": 3
+          },
+          "order": "A,B,C,D,E,F,G"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visited",
+              "C": "visited",
+              "D": "visited",
+              "E": "visited",
+              "F": "visited",
+              "G": "visiting",
+              "H": "frontier"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "G",
+              "kind": "visiting"
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "H"
+              }
+            ],
+            "highlight": {
+              "index": 0,
+              "kind": "dequeue"
+            }
+          }
+        ]
+      },
+      {
+        "step": 23,
+        "line": 12,
+        "event": "mark",
+        "note": "All roads from G are checked.",
+        "keyMoment": false,
+        "vars": {
+          "u": "G",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2,
+            "E": 2,
+            "F": 2,
+            "G": 3,
+            "H": 3
+          },
+          "order": "A,B,C,D,E,F,G"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visited",
+              "C": "visited",
+              "D": "visited",
+              "E": "visited",
+              "F": "visited",
+              "G": "visited",
+              "H": "frontier"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "G",
+              "kind": "visited"
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [
+              {
+                "value": "H"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "step": 24,
+        "line": 10,
+        "event": "dequeue",
+        "note": "Check the oldest location in the queue.",
+        "keyMoment": false,
+        "vars": {
+          "u": "H",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2,
+            "E": 2,
+            "F": 2,
+            "G": 3,
+            "H": 3
+          },
+          "order": "A,B,C,D,E,F,G,H"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visited",
+              "C": "visited",
+              "D": "visited",
+              "E": "visited",
+              "F": "visited",
+              "G": "visited",
+              "H": "visiting"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "H",
+              "kind": "visiting"
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": [],
+            "highlight": {
+              "index": 0,
+              "kind": "dequeue"
+            }
+          }
+        ]
+      },
+      {
+        "step": 25,
+        "line": 12,
+        "event": "mark",
+        "note": "All roads from H are checked.",
+        "keyMoment": false,
+        "vars": {
+          "u": "H",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2,
+            "E": 2,
+            "F": 2,
+            "G": 3,
+            "H": 3
+          },
+          "order": "A,B,C,D,E,F,G,H"
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visited",
+              "C": "visited",
+              "D": "visited",
+              "E": "visited",
+              "F": "visited",
+              "G": "visited",
+              "H": "visited"
+            },
+            "ref": "map",
+            "highlight": {
+              "node": "H",
+              "kind": "visited"
+            }
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": []
+          }
+        ]
+      },
+      {
+        "step": 26,
+        "line": 20,
+        "event": "print",
+        "note": "The only three-hop escape through Dock ends at Hangar.",
+        "keyMoment": false,
+        "vars": {
+          "u": "H",
+          "dist": {
+            "A": 0,
+            "B": 1,
+            "C": 1,
+            "D": 2,
+            "E": 2,
+            "F": 2,
+            "G": 3,
+            "H": 3
+          },
+          "order": "A,B,C,D,E,F,G,H"
+        },
+        "output": "order:A,B,C,D,E,F,G,H|dist:A=0,B=1,C=1,D=2,E=2,F=2,G=3,H=3",
+        "structures": [
+          {
+            "id": "City",
+            "type": "graph",
+            "label": "City",
+            "frontierId": "Queue",
+            "nodeState": {
+              "A": "visited",
+              "B": "visited",
+              "C": "visited",
+              "D": "visited",
+              "E": "visited",
+              "F": "visited",
+              "G": "visited",
+              "H": "visited"
+            },
+            "ref": "map",
+            "path": ["A", "C", "F", "H"]
+          },
+          {
+            "id": "Queue",
+            "type": "queue",
+            "label": "Queue",
+            "items": []
+          }
+        ]
+      }
+    ]
+  },
+  "clues": [
+    {
+      "id": "c1",
+      "title": "Dispatch tape",
+      "language": "java",
+      "question": "In what order are the locations removed?",
+      "cost": 1,
+      "hint": "Read each neighbor string from left to right.",
+      "reveal": "The first layer contains B and C. The second includes Dock.",
+      "isRedHerring": false,
+      "isDecisive": false,
+      "supports": [],
+      "clears": [],
+      "unlocks": ["c3"],
+      "options": ["A,B,D,E,G,C,F,H", "A,B,C,D,E,F,G,H", "A,C,B,F,E,D,H,G"],
+      "type": "predict_output",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    String[] roads = {\"BC\",\"ADE\",\"AF\",\"B\",\"BG\",\"CH\",\"E\",\"F\"};\n    int[] dist = new int[8]; Arrays.fill(dist,-1);\n    Queue<Character> q = new ArrayDeque<>();\n    StringJoiner log = new StringJoiner(\",\");\n    dist[0]=0; q.offer('A');\n    while(!q.isEmpty()){\n      char u=q.remove();\n      log.add(\"\"+u);\n      for(char v:roads[u-'A'].toCharArray()){\n        if(dist[v-'A']!=-1) continue;\n        dist[v-'A']=dist[u-'A']+1;\n        q.offer(v);\n      }\n    }\n    System.out.println(log);\n  }\n}",
+      "answer": {
+        "optionIndex": 1
+      },
+      "expectedOutput": "A,B,C,D,E,F,G,H"
+    },
+    {
+      "id": "c2",
+      "title": "Night watch",
+      "language": "java",
+      "question": "Which order does this recursive patrol print?",
+      "cost": 1,
+      "hint": "Finish one branch before trying another.",
+      "reveal": "DFS prints a patrol order, not the escape route.",
+      "isRedHerring": true,
+      "isDecisive": false,
+      "supports": [],
+      "clears": [],
+      "unlocks": [],
+      "options": ["A,B,C,D,E,F,G,H", "A,B,D,E,G,C,F,H", "A,C,F,H,B,D,E,G"],
+      "type": "predict_output",
+      "code": "import java.util.*;\npublic class Main {\n  static boolean[] seen = new boolean[8];\n  static StringJoiner log = new StringJoiner(\",\");\n  static void walk(String[] roads,char u){\n    seen[u-'A']=true;\n    log.add(\"\"+u);\n    for(char v:roads[u-'A'].toCharArray())\n      if(!seen[v-'A']) walk(roads,v);\n  }\n  public static void main(String[] args) {\n    String[] roads = {\"BC\",\"ADE\",\"AF\",\"B\",\"BG\",\"CH\",\"E\",\"F\"};\n    walk(roads,'A');\n    System.out.println(log);\n  }\n}",
+      "answer": {
+        "optionIndex": 1
+      },
+      "expectedOutput": "A,B,D,E,G,C,F,H"
+    },
+    {
+      "id": "c3",
+      "title": "Broken radio",
+      "language": "java",
+      "question": "Restore FIFO processing. Which line and replacement fix the next location?",
+      "cost": 1,
+      "hint": "Remove the head of the deque.",
+      "reveal": "The repaired search reaches Hangar only after Dock.",
+      "isRedHerring": false,
+      "isDecisive": true,
+      "supports": ["s4"],
+      "clears": [],
+      "unlocks": ["c4"],
+      "options": [
+        "char u=q.removeLast();",
+        "char u=q.remove();",
+        "char u=q.peekLast();"
+      ],
+      "type": "find_bug",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    String[] roads = {\"BC\",\"ADE\",\"AF\",\"B\",\"BG\",\"CH\",\"E\",\"F\"};\n    int[] dist = new int[8]; Arrays.fill(dist,-1);\n    Deque<Character> q = new ArrayDeque<>();\n    StringJoiner log = new StringJoiner(\",\");\n    dist[0]=0; q.offer('A');\n    while(!q.isEmpty()){\n      char u=q.removeLast();\n      log.add(\"\"+u);\n      for(char v:roads[u-'A'].toCharArray()){\n        if(dist[v-'A']!=-1) continue;\n        dist[v-'A']=dist[u-'A']+1;\n        q.offer(v);\n      }\n    }\n    System.out.println(log);\n  }\n}",
+      "fixOptions": [
+        {
+          "label": "char u=q.removeLast();",
+          "replacement": "char u=q.removeLast();"
+        },
+        {
+          "label": "char u=q.remove();",
+          "replacement": "char u=q.remove();"
+        },
+        {
+          "label": "char u=q.peekLast();",
+          "replacement": "char u=q.peekLast();"
+        }
+      ],
+      "answer": {
+        "line": 10,
+        "fixIndex": 1
+      },
+      "expectedOutputAfterFix": "A,B,C,D,E,F,G,H"
+    },
+    {
+      "id": "c4",
+      "title": "Radio witness",
+      "language": "java",
+      "question": "Compare each claim with the printed distances.",
+      "cost": 1,
+      "hint": "D, F and H use indices 3, 5 and 7.",
+      "reveal": "Hangar is three hops away. Dock is two.",
+      "isRedHerring": false,
+      "isDecisive": true,
+      "supports": ["s4"],
+      "clears": [],
+      "unlocks": ["c5"],
+      "options": [],
+      "type": "interrogation",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    String[] roads = {\"BC\",\"ADE\",\"AF\",\"B\",\"BG\",\"CH\",\"E\",\"F\"};\n    int[] dist = new int[8]; Arrays.fill(dist,-1);\n    Queue<Character> q = new ArrayDeque<>();\n    StringJoiner log = new StringJoiner(\",\");\n    dist[0]=0; q.offer('A');\n    while(!q.isEmpty()){\n      char u=q.remove();\n      log.add(\"\"+u);\n      for(char v:roads[u-'A'].toCharArray()){\n        if(dist[v-'A']!=-1) continue;\n        dist[v-'A']=dist[u-'A']+1;\n        q.offer(v);\n      }\n    }\n    System.out.println(\"q1=\"+dist[3]);\n    System.out.println(\"q2=\"+dist[5]);\n    System.out.println(\"q3=\"+dist[7]);\n  }\n}",
+      "suspectId": "s4",
+      "intro": "The witness taps the figures in the ledger. Check each statement.",
+      "claims": [
+        {
+          "id": "q1",
+          "text": "Loft D is two hops away.",
+          "claimedValue": "2",
+          "actual": "2"
+        },
+        {
+          "id": "q2",
+          "text": "Dock F is two hops away.",
+          "claimedValue": "2",
+          "actual": "2"
+        },
+        {
+          "id": "q3",
+          "text": "Hangar H is two hops away.",
+          "claimedValue": "2",
+          "actual": "3"
+        }
+      ],
+      "answer": {
+        "verdicts": {
+          "q1": true,
+          "q2": true,
+          "q3": false
+        }
+      }
+    },
+    {
+      "id": "c5",
+      "title": "Gate records",
+      "language": "java",
+      "question": "Whose shortest-route claim is false?",
+      "cost": 1,
+      "hint": "Only one private hideout can follow F on the third hop.",
+      "reveal": "Hal owns the only gate matching the route.",
+      "isRedHerring": false,
+      "isDecisive": true,
+      "supports": ["s4"],
+      "clears": ["s1", "s2", "s3"],
+      "unlocks": [],
+      "options": [],
+      "type": "alibi_check",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    String[] roads = {\"BC\",\"ADE\",\"AF\",\"B\",\"BG\",\"CH\",\"E\",\"F\"};\n    int[] dist = new int[8]; Arrays.fill(dist,-1);\n    Queue<Character> q = new ArrayDeque<>();\n    StringJoiner log = new StringJoiner(\",\");\n    dist[0]=0; q.offer('A');\n    while(!q.isEmpty()){\n      char u=q.remove();\n      log.add(\"\"+u);\n      for(char v:roads[u-'A'].toCharArray()){\n        if(dist[v-'A']!=-1) continue;\n        dist[v-'A']=dist[u-'A']+1;\n        q.offer(v);\n      }\n    }\n    System.out.println(\"q1=\"+dist[3]);\n    System.out.println(\"q2=\"+dist[5]);\n    System.out.println(\"q3=\"+dist[7]);\n  }\n}",
+      "answer": {
+        "suspectId": "s4"
+      }
+    }
+  ]
+}

@@ -1,0 +1,530 @@
+.player {
+  background: var(--smoke);
+  border: 1px solid #f5a52450;
+  border-radius: 10px;
+  margin: 20px 0 42px;
+  box-shadow: 0 18px 60px #0006;
+  --edge: #ffffff1f;
+  min-width: 0;
+}
+.player :is(button, select, summary) {
+  cursor: pointer;
+}
+.player button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.film-head,
+.transport,
+.quiz,
+.narrate,
+.transport button,
+.transport summary,
+.film-panel h4,
+.scene h4,
+.ticket {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.film-head,
+.transport {
+  padding: 14px 20px;
+}
+.film-head svg,
+.narrate svg,
+.player small {
+  color: var(--amber);
+}
+.film-head strong,
+.film-panel h4,
+.scene h4,
+.player small,
+.player table,
+.player pre {
+  font:
+    12px/1.55 "JetBrains Mono",
+    monospace;
+}
+.film-head strong {
+  margin-right: auto;
+  letter-spacing: 0.14em;
+}
+.film-head button,
+.transport button,
+.transport select,
+.quiz button,
+.player .transport summary {
+  background: var(--steel);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.player button[aria-pressed="true"],
+.player button:hover:not(:disabled) {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.frames {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 14px;
+  padding: 0 18px 14px;
+}
+.film-cover {
+  position: absolute;
+  inset: 0;
+  background: #0b0b0fbf;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+}
+.player .film-cover button:hover,
+.transport .roll,
+.player .transport .roll:hover {
+  background: var(--amber);
+  color: var(--ink);
+}
+.monitors {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+.film-panel,
+.scene {
+  background: #0c0c12;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.film-panel h4,
+.scene h4 {
+  background: #1d1d26;
+  justify-content: space-between;
+  text-transform: uppercase;
+  padding: 9px 14px;
+  letter-spacing: 0.06em;
+}
+.film-panel > small,
+.film-panel pre {
+  display: block;
+  padding: 12px 16px;
+}
+.film-panel table {
+  width: 100%;
+  text-align: left;
+  table-layout: fixed;
+}
+.film-panel td,
+.film-panel th {
+  padding: 6px 14px;
+  overflow-wrap: anywhere;
+}
+.film-panel th {
+  color: var(--ash);
+  width: 38%;
+}
+.film-panel del {
+  color: var(--ash);
+}
+.film-panel .change {
+  animation: flare 0.6s;
+}
+@keyframes flare {
+  from {
+    background: #f5a52480;
+  }
+}
+.stdout pre {
+  color: var(--teal);
+  min-height: 94px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.frames > div:first-child .film-panel,
+.scene {
+  height: 100%;
+}
+.java-view {
+  position: relative;
+}
+.player .terminal {
+  max-height: 530px;
+  border: 0;
+  margin: 0;
+  font-size: 12px;
+}
+.terminal .executed {
+  opacity: 0.92;
+}
+.terminal .running {
+  box-shadow: inset 3px 0 var(--amber);
+  background: #f5a52420;
+}
+.terminal > div > span {
+  position: relative;
+}
+.terminal .crime-line > span:after {
+  content: "◆";
+  position: absolute;
+  right: 0;
+  color: #ff5268;
+}
+.terminal .running > span i {
+  position: absolute;
+  left: 4px;
+  color: var(--amber);
+  font-style: normal;
+}
+.terminal code span {
+  display: inline;
+}
+.shaft,
+.rail,
+.cells {
+  background: repeating-linear-gradient(
+    135deg,
+    #fff1 0 1px,
+    transparent 1px 14px
+  );
+  padding: 14px;
+}
+.stack-lane,
+.queue-lane,
+.cells,
+.actors {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.stack-lane {
+  flex-direction: column-reverse;
+  align-items: stretch;
+  min-height: 190px;
+  margin: auto;
+  max-width: 248px;
+  border: solid #67616a;
+  border-width: 0 3px 3px;
+  padding: 6px;
+  background: #111118;
+}
+.stack-lane > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--steel);
+  padding-right: 10px;
+  border-radius: 4px;
+}
+.stack-lane b,
+.cells b {
+  color: var(--amber);
+  font: 11px "JetBrains Mono";
+}
+.ticket {
+  background: var(--steel);
+  color: var(--bone);
+  padding: 5px 8px;
+  font-size: 12px;
+  border-radius: 4px;
+  line-height: 1.3;
+}
+.ticket img {
+  background: var(--bone);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+}
+.lit {
+  outline: 1px solid var(--amber);
+  box-shadow: 0 0 18px #f5a52440;
+}
+.queue-lane,
+.cells {
+  min-height: 145px;
+  overflow: auto;
+  padding: 5px;
+  border-block: 2px solid #7f7670;
+  margin: 10px 0;
+}
+.queue-lane > div {
+  flex: 1;
+  min-width: 50px;
+}
+.queue-lane .ticket,
+.actors .ticket {
+  flex-direction: column;
+  text-align: center;
+  gap: 5px;
+  min-height: 82px;
+  padding: 6px 3px;
+}
+.cells > div {
+  text-align: center;
+  min-width: 55px;
+}
+.cells b {
+  display: block;
+}
+.scene {
+  position: relative;
+  isolation: isolate;
+  min-height: 370px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 22%, #100f17aa 22% 23%),
+    linear-gradient(#15151c, #504033 64%, #14131b 65%);
+}
+.scene .lamps {
+  display: flex;
+  justify-content: space-around;
+  padding-top: 7%;
+}
+.lamps i {
+  width: 16%;
+  height: 5px;
+  background: #ffdf8a;
+  box-shadow: 0 0 32px 7px #ffbe62aa;
+  position: relative;
+}
+.lamps i:before {
+  content: "";
+  position: absolute;
+  left: -90%;
+  width: 280%;
+  height: 240px;
+  background: linear-gradient(#ffc36142, transparent);
+  clip-path: polygon(34% 0, 66% 0, 100% 100%, 0 100%);
+}
+.scene .actors {
+  position: absolute;
+  bottom: 30%;
+  left: 6%;
+  right: 12%;
+  height: 40%;
+  align-items: end;
+}
+.actors > div {
+  width: 22%;
+  z-index: 1;
+}
+.actors .ticket {
+  background: transparent;
+  font: 12px "Courier Prime";
+  text-shadow: 0 2px 3px black;
+}
+.actors img {
+  width: min(6vw, 68px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 5px;
+  border-bottom-width: 7px;
+  transform: rotate(-3deg);
+}
+.scene .gate {
+  position: absolute;
+  bottom: 35%;
+  right: 0;
+  width: 17%;
+  height: 37%;
+  background: repeating-linear-gradient(#14141a 0 7px, #27272d 7px 9px);
+  border: 5px solid #0a090f;
+  text-align: center;
+  font: 18px "Bebas Neue";
+  color: var(--teal);
+}
+.scene[data-type="queue"] .gate {
+  left: 0;
+  right: auto;
+}
+.scene[data-type="queue"] .actors {
+  left: 19%;
+  right: 1%;
+}
+.scene .floor {
+  position: absolute;
+  inset: 65% 0 0;
+  background: repeating-linear-gradient(
+    160deg,
+    transparent 0 35px,
+    #fff1 36px 37px
+  );
+  border-top: 6px dashed #c59743;
+}
+.scene > small {
+  position: absolute;
+  bottom: 18px;
+  left: 18px;
+}
+.alert-scene {
+  box-shadow: inset 0 0 60px #d7263d75;
+}
+.narrate,
+.quiz {
+  border-block: 1px solid var(--edge);
+  padding: 12px 20px;
+  background: #211d1c;
+  min-height: 78px;
+  font: 17px/1.35 "Courier Prime";
+}
+.narrate svg {
+  flex-shrink: 0;
+}
+.narrate small {
+  text-transform: uppercase;
+}
+.narrate.critical {
+  background: #341620;
+}
+.critical small,
+.critical svg {
+  color: #ff7889;
+}
+.quiz {
+  flex-wrap: wrap;
+}
+.film-track {
+  padding: 7px 24px 0;
+}
+.film-track input {
+  accent-color: var(--amber);
+  padding: 0;
+  cursor: pointer;
+  height: 16px;
+}
+.film-track > div {
+  display: flex;
+  justify-content: space-between;
+}
+.film-track button {
+  flex: 0 1 16px;
+  min-width: 0;
+  height: 20px;
+  display: grid;
+  place-items: center;
+}
+.film-track i {
+  display: block;
+  background: var(--ash);
+  width: 3px;
+  height: 10px;
+}
+.film-track [data-event="push"] i,
+.film-track [data-event="enqueue"] i {
+  background: var(--teal);
+}
+.film-track [data-event="pop"] i,
+.film-track [data-event="dequeue"] i {
+  background: var(--amber);
+}
+.film-track .diamond i {
+  background: #ff4057;
+  width: 10px;
+  transform: rotate(45deg);
+}
+.film-track [aria-current] i {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+.transport svg {
+  width: 17px;
+  height: 17px;
+}
+.player .transport details {
+  position: relative;
+  padding: 0;
+  margin-left: auto;
+  border: none;
+}
+.transport details div {
+  position: absolute;
+  bottom: 110%;
+  right: 0;
+  background: var(--steel);
+  padding: 15px;
+  width: 205px;
+  font-size: 13px;
+  z-index: 6;
+}
+.film-tabs {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .frames {
+    display: block;
+    padding: 0 8px 8px;
+  }
+  .frames [data-show="false"] {
+    display: none;
+  }
+  .dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    background: var(--smoke);
+    box-shadow: 0 -10px 28px #0006;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .film-tabs {
+    display: flex;
+  }
+  .film-tabs button {
+    flex: 1;
+    padding: 9px;
+    font-size: 13px;
+    border-bottom: 2px solid transparent;
+  }
+  .transport span,
+  .film-head strong {
+    display: none;
+  }
+  .film-head svg {
+    margin-right: auto;
+  }
+  .transport,
+  .film-head {
+    gap: 4px;
+    justify-content: space-between;
+    padding: 8px;
+  }
+  .transport button,
+  .transport select,
+  .player .transport summary {
+    padding: 7px 5px;
+    min-height: 35px;
+    font-size: 12px;
+  }
+  .player .transport details {
+    margin-left: 0;
+  }
+  .narrate,
+  .quiz {
+    padding: 8px 10px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .quiz button,
+  .film-head button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .player .terminal {
+    max-height: 47dvh;
+    font-size: 11px;
+  }
+  .frames {
+    min-height: 310px;
+  }
+  .film-track {
+    padding: 3px 10px;
+  }
+  .actors img {
+    width: 42px;
+  }
+  .actors .ticket {
+    font-size: 10px;
+  }
+}

@@ -1,0 +1,1525 @@
+{
+  "caseId": "case-010",
+  "order": 10,
+  "title": "The Smuggler's Optimal Haul",
+  "topic": "DP",
+  "story": "Customs scanned four sealed bags. The statements list their verified contents. The smuggler packed the unique highest-value set fitting seven units, with one copy of each object available. Ring, Watch, Vase and Statue weigh 1, 2, 3 and 4 and are worth 3, 5, 7 and 8 respectively.",
+  "setting": "Bonded warehouse",
+  "tagline": "One bag took the maximum possible value.",
+  "suspects": [
+    {
+      "id": "s1",
+      "name": "Ivy Reed",
+      "role": "Collector",
+      "statement": "Vase and Statue.",
+      "avatarSeed": "Ivy Reed"
+    },
+    {
+      "id": "s2",
+      "name": "Jon Lake",
+      "role": "Dealer",
+      "statement": "Watch and Vase.",
+      "avatarSeed": "Jon Lake"
+    },
+    {
+      "id": "s3",
+      "name": "Kit Bell",
+      "role": "Agent",
+      "statement": "Ring, Watch and Vase.",
+      "avatarSeed": "Kit Bell"
+    },
+    {
+      "id": "s4",
+      "name": "Liv Moon",
+      "role": "Broker",
+      "statement": "Statue, Watch and Ring.",
+      "avatarSeed": "Liv Moon"
+    }
+  ],
+  "difficulty": "Chief",
+  "unlockRank": "Chief",
+  "isPublished": true,
+  "contentVersion": 1,
+  "xpReward": 500,
+  "actionPoints": 6,
+  "concept": {
+    "name": "DP",
+    "summary": "Each row admits one new object. Reading both alternatives from the preceding row prevents reuse."
+  },
+  "solution": {
+    "culprit": "s4",
+    "reasoning": "Statue leaves three units for Watch and Ring. Their combined value is 16. Only Liv carried those three objects."
+  },
+  "replay": {
+    "language": "java",
+    "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] w={1,2,3,4}, v={3,5,7,8};\n    String[] names={\"Ring\",\"Watch\",\"Vase\",\"Statue\"};\n    int[][] dp=new int[5][8];\n    for(int i=1;i<=4;i++){\n      for(int c=1;c<=7;c++){\n        dp[i][c]=dp[i-1][c];\n        if(c>=w[i-1])\n          dp[i][c]=Math.max(dp[i][c],v[i-1]+dp[i-1][c-w[i-1]]);\n      }\n    }\n    int c=7;\n    for(int i=4;i>0 && c>0;i--){\n      if(dp[i][c]!=dp[i-1][c]){\n        // Take item i.\n        c-=w[i-1];\n      }\n    }\n    StringJoiner rows=new StringJoiner(\"|\");\n    for(int[] row:dp){\n      StringJoiner cells=new StringJoiner(\" \");\n      for(int x:row) cells.add(\"\"+x);\n      rows.add(cells.toString());\n    }\n    System.out.println(\"table:\"+rows+\"|best:\"+dp[4][7]);\n  }\n}",
+    "static": {
+      "dp": {
+        "table": {
+          "recurrence": "knapsack01",
+          "params": {
+            "weights": [1, 2, 3, 4],
+            "values": [3, 5, 7, 8],
+            "capacity": 7
+          },
+          "rowLabels": ["No items", "Ring", "Watch", "Vase", "Statue"],
+          "colLabels": ["0", "1", "2", "3", "4", "5", "6", "7"]
+        }
+      }
+    },
+    "algorithm": {
+      "kind": "knapsack01"
+    },
+    "expectedOutput": "table:0 0 0 0 0 0 0 0|0 3 3 3 3 3 3 3|0 3 5 8 8 8 8 8|0 3 5 8 10 12 15 15|0 3 5 8 10 12 15 16|best:16",
+    "finalState": "table:0 0 0 0 0 0 0 0|0 3 3 3 3 3 3 3|0 3 5 8 8 8 8 8|0 3 5 8 10 12 15 15|0 3 5 8 10 12 15 16|best:16",
+    "steps": [
+      {
+        "step": 1,
+        "line": 6,
+        "event": "start",
+        "note": "No items or no capacity gives zero.",
+        "keyMoment": false,
+        "vars": {},
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table"
+          }
+        ]
+      },
+      {
+        "step": 2,
+        "line": 11,
+        "event": "fill",
+        "note": "Ring at capacity 1 improves the haul.",
+        "keyMoment": false,
+        "vars": {
+          "i": 1,
+          "c": 1,
+          "best": 3
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [1, 1],
+              "kind": "fill",
+              "deps": [
+                [0, 1],
+                [0, 0]
+              ],
+              "formula": "max(0, 3 + 0) = 3"
+            }
+          }
+        ]
+      },
+      {
+        "step": 3,
+        "line": 11,
+        "event": "fill",
+        "note": "Ring at capacity 2 improves the haul.",
+        "keyMoment": false,
+        "vars": {
+          "i": 1,
+          "c": 2,
+          "best": 3
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [1, 2],
+              "kind": "fill",
+              "deps": [
+                [0, 2],
+                [0, 1]
+              ],
+              "formula": "max(0, 3 + 0) = 3"
+            }
+          }
+        ]
+      },
+      {
+        "step": 4,
+        "line": 11,
+        "event": "fill",
+        "note": "Ring at capacity 3 improves the haul.",
+        "keyMoment": false,
+        "vars": {
+          "i": 1,
+          "c": 3,
+          "best": 3
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, null, null, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [1, 3],
+              "kind": "fill",
+              "deps": [
+                [0, 3],
+                [0, 2]
+              ],
+              "formula": "max(0, 3 + 0) = 3"
+            }
+          }
+        ]
+      },
+      {
+        "step": 5,
+        "line": 11,
+        "event": "fill",
+        "note": "Ring at capacity 4 improves the haul.",
+        "keyMoment": false,
+        "vars": {
+          "i": 1,
+          "c": 4,
+          "best": 3
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, null, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [1, 4],
+              "kind": "fill",
+              "deps": [
+                [0, 4],
+                [0, 3]
+              ],
+              "formula": "max(0, 3 + 0) = 3"
+            }
+          }
+        ]
+      },
+      {
+        "step": 6,
+        "line": 11,
+        "event": "fill",
+        "note": "Ring at capacity 5 improves the haul.",
+        "keyMoment": false,
+        "vars": {
+          "i": 1,
+          "c": 5,
+          "best": 3
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [1, 5],
+              "kind": "fill",
+              "deps": [
+                [0, 5],
+                [0, 4]
+              ],
+              "formula": "max(0, 3 + 0) = 3"
+            }
+          }
+        ]
+      },
+      {
+        "step": 7,
+        "line": 11,
+        "event": "fill",
+        "note": "Ring at capacity 6 improves the haul.",
+        "keyMoment": false,
+        "vars": {
+          "i": 1,
+          "c": 6,
+          "best": 3
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [1, 6],
+              "kind": "fill",
+              "deps": [
+                [0, 6],
+                [0, 5]
+              ],
+              "formula": "max(0, 3 + 0) = 3"
+            }
+          }
+        ]
+      },
+      {
+        "step": 8,
+        "line": 11,
+        "event": "fill",
+        "note": "Ring at capacity 7 improves the haul.",
+        "keyMoment": false,
+        "vars": {
+          "i": 1,
+          "c": 7,
+          "best": 3
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [1, 7],
+              "kind": "fill",
+              "deps": [
+                [0, 7],
+                [0, 6]
+              ],
+              "formula": "max(0, 3 + 0) = 3"
+            }
+          }
+        ]
+      },
+      {
+        "step": 9,
+        "line": 9,
+        "event": "fill",
+        "note": "Watch at capacity 1 stays out.",
+        "keyMoment": false,
+        "vars": {
+          "i": 2,
+          "c": 1,
+          "best": 3
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [2, 1],
+              "kind": "fill",
+              "deps": [[1, 1]],
+              "formula": "dp[1][1] = 3"
+            }
+          }
+        ]
+      },
+      {
+        "step": 10,
+        "line": 11,
+        "event": "fill",
+        "note": "Watch at capacity 2 improves the haul.",
+        "keyMoment": false,
+        "vars": {
+          "i": 2,
+          "c": 2,
+          "best": 5
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [2, 2],
+              "kind": "fill",
+              "deps": [
+                [1, 2],
+                [1, 0]
+              ],
+              "formula": "max(3, 5 + 0) = 5"
+            }
+          }
+        ]
+      },
+      {
+        "step": 11,
+        "line": 11,
+        "event": "fill",
+        "note": "Watch at capacity 3 improves the haul.",
+        "keyMoment": false,
+        "vars": {
+          "i": 2,
+          "c": 3,
+          "best": 8
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, null, null, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [2, 3],
+              "kind": "fill",
+              "deps": [
+                [1, 3],
+                [1, 1]
+              ],
+              "formula": "max(3, 5 + 3) = 8"
+            }
+          }
+        ]
+      },
+      {
+        "step": 12,
+        "line": 11,
+        "event": "fill",
+        "note": "Watch at capacity 4 improves the haul.",
+        "keyMoment": false,
+        "vars": {
+          "i": 2,
+          "c": 4,
+          "best": 8
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, null, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [2, 4],
+              "kind": "fill",
+              "deps": [
+                [1, 4],
+                [1, 2]
+              ],
+              "formula": "max(3, 5 + 3) = 8"
+            }
+          }
+        ]
+      },
+      {
+        "step": 13,
+        "line": 11,
+        "event": "fill",
+        "note": "Watch at capacity 5 improves the haul.",
+        "keyMoment": false,
+        "vars": {
+          "i": 2,
+          "c": 5,
+          "best": 8
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, null, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [2, 5],
+              "kind": "fill",
+              "deps": [
+                [1, 5],
+                [1, 3]
+              ],
+              "formula": "max(3, 5 + 3) = 8"
+            }
+          }
+        ]
+      },
+      {
+        "step": 14,
+        "line": 11,
+        "event": "fill",
+        "note": "Watch at capacity 6 improves the haul.",
+        "keyMoment": false,
+        "vars": {
+          "i": 2,
+          "c": 6,
+          "best": 8
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, null],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [2, 6],
+              "kind": "fill",
+              "deps": [
+                [1, 6],
+                [1, 4]
+              ],
+              "formula": "max(3, 5 + 3) = 8"
+            }
+          }
+        ]
+      },
+      {
+        "step": 15,
+        "line": 11,
+        "event": "fill",
+        "note": "Watch at capacity 7 improves the haul.",
+        "keyMoment": false,
+        "vars": {
+          "i": 2,
+          "c": 7,
+          "best": 8
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, null, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [2, 7],
+              "kind": "fill",
+              "deps": [
+                [1, 7],
+                [1, 5]
+              ],
+              "formula": "max(3, 5 + 3) = 8"
+            }
+          }
+        ]
+      },
+      {
+        "step": 16,
+        "line": 9,
+        "event": "fill",
+        "note": "Vase at capacity 1 stays out.",
+        "keyMoment": false,
+        "vars": {
+          "i": 3,
+          "c": 1,
+          "best": 3
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, null, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [3, 1],
+              "kind": "fill",
+              "deps": [[2, 1]],
+              "formula": "dp[2][1] = 3"
+            }
+          }
+        ]
+      },
+      {
+        "step": 17,
+        "line": 9,
+        "event": "fill",
+        "note": "Vase at capacity 2 stays out.",
+        "keyMoment": false,
+        "vars": {
+          "i": 3,
+          "c": 2,
+          "best": 5
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, 5, null, null, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [3, 2],
+              "kind": "fill",
+              "deps": [[2, 2]],
+              "formula": "dp[2][2] = 5"
+            }
+          }
+        ]
+      },
+      {
+        "step": 18,
+        "line": 11,
+        "event": "fill",
+        "note": "Vase at capacity 3 stays out.",
+        "keyMoment": false,
+        "vars": {
+          "i": 3,
+          "c": 3,
+          "best": 8
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, 5, 8, null, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [3, 3],
+              "kind": "fill",
+              "deps": [
+                [2, 3],
+                [2, 0]
+              ],
+              "formula": "max(8, 7 + 0) = 8"
+            }
+          }
+        ]
+      },
+      {
+        "step": 19,
+        "line": 11,
+        "event": "fill",
+        "note": "Vase at capacity 4 improves the haul.",
+        "keyMoment": false,
+        "vars": {
+          "i": 3,
+          "c": 4,
+          "best": 10
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, 5, 8, 10, null, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [3, 4],
+              "kind": "fill",
+              "deps": [
+                [2, 4],
+                [2, 1]
+              ],
+              "formula": "max(8, 7 + 3) = 10"
+            }
+          }
+        ]
+      },
+      {
+        "step": 20,
+        "line": 11,
+        "event": "fill",
+        "note": "Vase at capacity 5 improves the haul.",
+        "keyMoment": false,
+        "vars": {
+          "i": 3,
+          "c": 5,
+          "best": 12
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, 5, 8, 10, 12, null, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [3, 5],
+              "kind": "fill",
+              "deps": [
+                [2, 5],
+                [2, 2]
+              ],
+              "formula": "max(8, 7 + 5) = 12"
+            }
+          }
+        ]
+      },
+      {
+        "step": 21,
+        "line": 11,
+        "event": "fill",
+        "note": "Vase at capacity 6 improves the haul.",
+        "keyMoment": false,
+        "vars": {
+          "i": 3,
+          "c": 6,
+          "best": 15
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, 5, 8, 10, 12, 15, null],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [3, 6],
+              "kind": "fill",
+              "deps": [
+                [2, 6],
+                [2, 3]
+              ],
+              "formula": "max(8, 7 + 8) = 15"
+            }
+          }
+        ]
+      },
+      {
+        "step": 22,
+        "line": 11,
+        "event": "fill",
+        "note": "Vase at capacity 7 improves the haul.",
+        "keyMoment": false,
+        "vars": {
+          "i": 3,
+          "c": 7,
+          "best": 15
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, 5, 8, 10, 12, 15, 15],
+              [0, null, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [3, 7],
+              "kind": "fill",
+              "deps": [
+                [2, 7],
+                [2, 4]
+              ],
+              "formula": "max(8, 7 + 8) = 15"
+            }
+          }
+        ]
+      },
+      {
+        "step": 23,
+        "line": 9,
+        "event": "fill",
+        "note": "Statue at capacity 1 stays out.",
+        "keyMoment": false,
+        "vars": {
+          "i": 4,
+          "c": 1,
+          "best": 3
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, 5, 8, 10, 12, 15, 15],
+              [0, 3, null, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [4, 1],
+              "kind": "fill",
+              "deps": [[3, 1]],
+              "formula": "dp[3][1] = 3"
+            }
+          }
+        ]
+      },
+      {
+        "step": 24,
+        "line": 9,
+        "event": "fill",
+        "note": "Statue at capacity 2 stays out.",
+        "keyMoment": false,
+        "vars": {
+          "i": 4,
+          "c": 2,
+          "best": 5
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, 5, 8, 10, 12, 15, 15],
+              [0, 3, 5, null, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [4, 2],
+              "kind": "fill",
+              "deps": [[3, 2]],
+              "formula": "dp[3][2] = 5"
+            }
+          }
+        ]
+      },
+      {
+        "step": 25,
+        "line": 9,
+        "event": "fill",
+        "note": "Statue at capacity 3 stays out.",
+        "keyMoment": false,
+        "vars": {
+          "i": 4,
+          "c": 3,
+          "best": 8
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, 5, 8, 10, 12, 15, 15],
+              [0, 3, 5, 8, null, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [4, 3],
+              "kind": "fill",
+              "deps": [[3, 3]],
+              "formula": "dp[3][3] = 8"
+            }
+          }
+        ]
+      },
+      {
+        "step": 26,
+        "line": 11,
+        "event": "fill",
+        "note": "Statue at capacity 4 stays out.",
+        "keyMoment": false,
+        "vars": {
+          "i": 4,
+          "c": 4,
+          "best": 10
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, 5, 8, 10, 12, 15, 15],
+              [0, 3, 5, 8, 10, null, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [4, 4],
+              "kind": "fill",
+              "deps": [
+                [3, 4],
+                [3, 0]
+              ],
+              "formula": "max(10, 8 + 0) = 10"
+            }
+          }
+        ]
+      },
+      {
+        "step": 27,
+        "line": 11,
+        "event": "fill",
+        "note": "Statue at capacity 5 stays out.",
+        "keyMoment": false,
+        "vars": {
+          "i": 4,
+          "c": 5,
+          "best": 12
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, 5, 8, 10, 12, 15, 15],
+              [0, 3, 5, 8, 10, 12, null, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [4, 5],
+              "kind": "fill",
+              "deps": [
+                [3, 5],
+                [3, 1]
+              ],
+              "formula": "max(12, 8 + 3) = 12"
+            }
+          }
+        ]
+      },
+      {
+        "step": 28,
+        "line": 11,
+        "event": "fill",
+        "note": "Statue at capacity 6 stays out.",
+        "keyMoment": false,
+        "vars": {
+          "i": 4,
+          "c": 6,
+          "best": 15
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, 5, 8, 10, 12, 15, 15],
+              [0, 3, 5, 8, 10, 12, 15, null]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [4, 6],
+              "kind": "fill",
+              "deps": [
+                [3, 6],
+                [3, 2]
+              ],
+              "formula": "max(15, 8 + 5) = 15"
+            }
+          }
+        ]
+      },
+      {
+        "step": 29,
+        "line": 11,
+        "event": "fill",
+        "note": "Statue at capacity 7 improves the haul.",
+        "keyMoment": true,
+        "vars": {
+          "i": 4,
+          "c": 7,
+          "best": 16
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, 5, 8, 10, 12, 15, 15],
+              [0, 3, 5, 8, 10, 12, 15, 16]
+            ],
+            "backtrack": [],
+            "ref": "table",
+            "highlight": {
+              "cell": [4, 7],
+              "kind": "fill",
+              "deps": [
+                [3, 7],
+                [3, 3]
+              ],
+              "formula": "max(15, 8 + 8) = 16"
+            }
+          }
+        ]
+      },
+      {
+        "step": 30,
+        "line": 18,
+        "event": "backtrack",
+        "note": "Take Statue",
+        "keyMoment": false,
+        "vars": {
+          "i": 4,
+          "c": 3,
+          "best": 16
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, 5, 8, 10, 12, 15, 15],
+              [0, 3, 5, 8, 10, 12, 15, 16]
+            ],
+            "backtrack": [
+              [4, 7],
+              [3, 3]
+            ],
+            "ref": "table",
+            "highlight": {
+              "kind": "backtrack",
+              "cell": [3, 3],
+              "formula": "Take Statue → capacity 3"
+            }
+          }
+        ]
+      },
+      {
+        "step": 31,
+        "line": 16,
+        "event": "backtrack",
+        "note": "Skip Vase",
+        "keyMoment": false,
+        "vars": {
+          "i": 3,
+          "c": 3,
+          "best": 16
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, 5, 8, 10, 12, 15, 15],
+              [0, 3, 5, 8, 10, 12, 15, 16]
+            ],
+            "backtrack": [
+              [4, 7],
+              [3, 3],
+              [2, 3]
+            ],
+            "ref": "table",
+            "highlight": {
+              "kind": "backtrack",
+              "cell": [2, 3],
+              "formula": "Skip Vase → capacity 3"
+            }
+          }
+        ]
+      },
+      {
+        "step": 32,
+        "line": 18,
+        "event": "backtrack",
+        "note": "Take Watch",
+        "keyMoment": false,
+        "vars": {
+          "i": 2,
+          "c": 1,
+          "best": 16
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, 5, 8, 10, 12, 15, 15],
+              [0, 3, 5, 8, 10, 12, 15, 16]
+            ],
+            "backtrack": [
+              [4, 7],
+              [3, 3],
+              [2, 3],
+              [1, 1]
+            ],
+            "ref": "table",
+            "highlight": {
+              "kind": "backtrack",
+              "cell": [1, 1],
+              "formula": "Take Watch → capacity 1"
+            }
+          }
+        ]
+      },
+      {
+        "step": 33,
+        "line": 18,
+        "event": "backtrack",
+        "note": "Take Ring",
+        "keyMoment": false,
+        "vars": {
+          "i": 1,
+          "c": 0,
+          "best": 16
+        },
+        "output": "",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, 5, 8, 10, 12, 15, 15],
+              [0, 3, 5, 8, 10, 12, 15, 16]
+            ],
+            "backtrack": [
+              [4, 7],
+              [3, 3],
+              [2, 3],
+              [1, 1],
+              [0, 0]
+            ],
+            "ref": "table",
+            "highlight": {
+              "kind": "backtrack",
+              "cell": [0, 0],
+              "formula": "Take Ring → capacity 0"
+            }
+          }
+        ]
+      },
+      {
+        "step": 34,
+        "line": 27,
+        "event": "print",
+        "note": "The optimal bag is accounted for.",
+        "keyMoment": false,
+        "vars": {
+          "i": 1,
+          "c": 0,
+          "best": 16
+        },
+        "output": "table:0 0 0 0 0 0 0 0|0 3 3 3 3 3 3 3|0 3 5 8 8 8 8 8|0 3 5 8 10 12 15 15|0 3 5 8 10 12 15 16|best:16",
+        "structures": [
+          {
+            "id": "Haul",
+            "type": "dp",
+            "label": "Haul",
+            "cells": [
+              [0, 0, 0, 0, 0, 0, 0, 0],
+              [0, 3, 3, 3, 3, 3, 3, 3],
+              [0, 3, 5, 8, 8, 8, 8, 8],
+              [0, 3, 5, 8, 10, 12, 15, 15],
+              [0, 3, 5, 8, 10, 12, 15, 16]
+            ],
+            "backtrack": [
+              [4, 7],
+              [3, 3],
+              [2, 3],
+              [1, 1],
+              [0, 0]
+            ],
+            "ref": "table"
+          }
+        ]
+      }
+    ]
+  },
+  "clues": [
+    {
+      "id": "c1",
+      "title": "Manifest",
+      "language": "java",
+      "question": "What is the maximum value?",
+      "cost": 1,
+      "hint": "Compare taking and skipping each item.",
+      "reveal": "The highest legal total is 16.",
+      "isRedHerring": false,
+      "isDecisive": false,
+      "supports": [],
+      "clears": [],
+      "unlocks": ["c3"],
+      "options": ["15", "16", "21"],
+      "type": "predict_output",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] w={1,2,3,4}, v={3,5,7,8};\n    String[] names={\"Ring\",\"Watch\",\"Vase\",\"Statue\"};\n    int[][] dp=new int[5][8];\n    for(int i=1;i<=4;i++){\n      for(int c=1;c<=7;c++){\n        dp[i][c]=dp[i-1][c];\n        if(c>=w[i-1])\n          dp[i][c]=Math.max(dp[i][c],v[i-1]+dp[i-1][c-w[i-1]]);\n      }\n    }\n    System.out.println(dp[4][7]);\n  }\n}",
+      "answer": {
+        "optionIndex": 1
+      },
+      "expectedOutput": "16"
+    },
+    {
+      "id": "c2",
+      "title": "Replica shop",
+      "language": "java",
+      "question": "What does this separate shop print with unlimited rings?",
+      "cost": 1,
+      "hint": "Rings cost one weight unit.",
+      "reveal": "Replicas can repeat. The stolen objects cannot.",
+      "isRedHerring": true,
+      "isDecisive": false,
+      "supports": [],
+      "clears": [],
+      "unlocks": [],
+      "options": ["16", "21", "7"],
+      "type": "predict_output",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(7*3);\n  }\n}",
+      "answer": {
+        "optionIndex": 1
+      },
+      "expectedOutput": "21"
+    },
+    {
+      "id": "c3",
+      "title": "Double entry",
+      "language": "java",
+      "question": "Repair the line allowing an object twice.",
+      "cost": 1,
+      "hint": "Both choices need the previous row.",
+      "reveal": "A second copy would exceed the legal optimum.",
+      "isRedHerring": false,
+      "isDecisive": true,
+      "supports": ["s4"],
+      "clears": [],
+      "unlocks": ["c4"],
+      "options": [
+        "dp[i][c]=Math.max(dp[i][c],v[i-1]+dp[i][c-w[i-1]]);",
+        "dp[i][c]=Math.max(dp[i][c],v[i-1]+dp[i-1][c-w[i-1]]);",
+        "dp[i][c]=0;"
+      ],
+      "type": "find_bug",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] w={1,2,3,4}, v={3,5,7,8};\n    String[] names={\"Ring\",\"Watch\",\"Vase\",\"Statue\"};\n    int[][] dp=new int[5][8];\n    for(int i=1;i<=4;i++){\n      for(int c=1;c<=7;c++){\n        dp[i][c]=dp[i-1][c];\n        if(c>=w[i-1])\n          dp[i][c]=Math.max(dp[i][c],v[i-1]+dp[i][c-w[i-1]]);\n      }\n    }\n    System.out.println(dp[4][7]);\n  }\n}",
+      "fixOptions": [
+        {
+          "label": "dp[i][c]=Math.max(dp[i][c],v[i-1]+dp[i][c-w[i-1]]);",
+          "replacement": "dp[i][c]=Math.max(dp[i][c],v[i-1]+dp[i][c-w[i-1]]);"
+        },
+        {
+          "label": "dp[i][c]=Math.max(dp[i][c],v[i-1]+dp[i-1][c-w[i-1]]);",
+          "replacement": "dp[i][c]=Math.max(dp[i][c],v[i-1]+dp[i-1][c-w[i-1]]);"
+        },
+        {
+          "label": "dp[i][c]=0;",
+          "replacement": "dp[i][c]=0;"
+        }
+      ],
+      "answer": {
+        "line": 11,
+        "fixIndex": 1
+      },
+      "expectedOutputAfterFix": "16"
+    },
+    {
+      "id": "c4",
+      "title": "Unpack",
+      "language": "java",
+      "question": "Arrange the items in printed order.",
+      "cost": 1,
+      "hint": "Start at row four and work upward.",
+      "reveal": "Statue, Watch and Ring fill all seven units.",
+      "isRedHerring": false,
+      "isDecisive": true,
+      "supports": ["s4"],
+      "clears": [],
+      "unlocks": ["c5"],
+      "options": [],
+      "prompt": "Arrange the items in printed order.",
+      "type": "reconstruct",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] w={1,2,3,4}, v={3,5,7,8};\n    String[] names={\"Ring\",\"Watch\",\"Vase\",\"Statue\"};\n    int[][] dp=new int[5][8];\n    for(int i=1;i<=4;i++){\n      for(int c=1;c<=7;c++){\n        dp[i][c]=dp[i-1][c];\n        if(c>=w[i-1])\n          dp[i][c]=Math.max(dp[i][c],v[i-1]+dp[i-1][c-w[i-1]]);\n      }\n    }\n    int c=7;\n    for(int i=4;i>0 && c>0;i--){\n      if(dp[i][c]!=dp[i-1][c]){\n        System.out.println(names[i-1]);\n        c-=w[i-1];\n      }\n    }\n  }\n}",
+      "structure": "array",
+      "items": [
+        {
+          "id": "p2",
+          "label": "Ring"
+        },
+        {
+          "id": "p1",
+          "label": "Watch"
+        },
+        {
+          "id": "p0",
+          "label": "Statue"
+        }
+      ],
+      "slotLabels": ["FIRST", "", "LAST"],
+      "answer": {
+        "order": ["p0", "p1", "p2"]
+      }
+    },
+    {
+      "id": "c5",
+      "title": "Appraisal",
+      "language": "java",
+      "question": "Check the broker’s valuation claims.",
+      "cost": 1,
+      "hint": "Row one has only one ring.",
+      "reveal": "Two units still allow just one ring in row one.",
+      "isRedHerring": false,
+      "isDecisive": true,
+      "supports": ["s4"],
+      "clears": [],
+      "unlocks": ["c6"],
+      "options": [],
+      "type": "interrogation",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] w={1,2,3,4}, v={3,5,7,8};\n    String[] names={\"Ring\",\"Watch\",\"Vase\",\"Statue\"};\n    int[][] dp=new int[5][8];\n    for(int i=1;i<=4;i++){\n      for(int c=1;c<=7;c++){\n        dp[i][c]=dp[i-1][c];\n        if(c>=w[i-1])\n          dp[i][c]=Math.max(dp[i][c],v[i-1]+dp[i-1][c-w[i-1]]);\n      }\n    }\n    System.out.println(\"q1=\"+dp[1][2]);\n    System.out.println(\"q2=\"+dp[2][3]);\n    System.out.println(\"q3=\"+dp[4][7]);\n  }\n}",
+      "suspectId": "s4",
+      "intro": "The witness taps the figures in the ledger. Check each statement.",
+      "claims": [
+        {
+          "id": "q1",
+          "text": "One item type at capacity two yields six.",
+          "claimedValue": "6",
+          "actual": "3"
+        },
+        {
+          "id": "q2",
+          "text": "Two types at capacity three yield eight.",
+          "claimedValue": "8",
+          "actual": "8"
+        },
+        {
+          "id": "q3",
+          "text": "The full bag yields sixteen.",
+          "claimedValue": "16",
+          "actual": "16"
+        }
+      ],
+      "answer": {
+        "verdicts": {
+          "q1": false,
+          "q2": true,
+          "q3": true
+        }
+      }
+    },
+    {
+      "id": "c6",
+      "title": "Bag scan",
+      "language": "java",
+      "question": "Whose bag matches the optimal set?",
+      "cost": 1,
+      "hint": "Match the objects from the reverse walk.",
+      "reveal": "Only Liv carried the optimal set.",
+      "isRedHerring": false,
+      "isDecisive": true,
+      "supports": ["s4"],
+      "clears": ["s1", "s2", "s3"],
+      "unlocks": [],
+      "options": [],
+      "type": "alibi_check",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] w={1,2,3,4}, v={3,5,7,8};\n    String[] names={\"Ring\",\"Watch\",\"Vase\",\"Statue\"};\n    int[][] dp=new int[5][8];\n    for(int i=1;i<=4;i++){\n      for(int c=1;c<=7;c++){\n        dp[i][c]=dp[i-1][c];\n        if(c>=w[i-1])\n          dp[i][c]=Math.max(dp[i][c],v[i-1]+dp[i-1][c-w[i-1]]);\n      }\n    }\n    int c=7;\n    for(int i=4;i>0 && c>0;i--){\n      if(dp[i][c]!=dp[i-1][c]){\n        System.out.println(names[i-1]);\n        c-=w[i-1];\n      }\n    }\n  }\n}",
+      "answer": {
+        "suspectId": "s4"
+      }
+    }
+  ]
+}

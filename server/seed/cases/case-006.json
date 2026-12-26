@@ -1,0 +1,579 @@
+{
+  "caseId": "case-006",
+  "title": "The Carbon Copy",
+  "difficulty": "Rookie",
+  "topic": "Stack",
+  "tagline": "Four signatures in ink. Three in the ledger.",
+  "story": "Four couriers entered a blind tunnel before anyone backed out. The scanner recorded each exit. Its ledger was erased by the second person out. A carbon copy survived under the rollers.",
+  "setting": "Customs tunnel / 03:15",
+  "suspects": [
+    {
+      "id": "Fay",
+      "name": "Fay Bell",
+      "avatarSeed": "Fay",
+      "role": "Guard",
+      "statement": "I arrived first."
+    },
+    {
+      "id": "Otis",
+      "name": "Otis Crow",
+      "avatarSeed": "Otis",
+      "role": "Runner",
+      "statement": "I arrived just after Fay."
+    },
+    {
+      "id": "Joss",
+      "name": "Joss Gray",
+      "avatarSeed": "Joss",
+      "role": "Mechanic",
+      "statement": "I was the last to arrive."
+    },
+    {
+      "id": "Vera",
+      "name": "Vera Vale",
+      "avatarSeed": "Vera",
+      "role": "Archivist",
+      "statement": "I was second in line on arrival."
+    }
+  ],
+  "clues": [
+    {
+      "id": "c1",
+      "type": "reconstruct",
+      "title": "Carbon strip",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    String[] log = {\"Joss\", \"Vera\", \"Otis\", \"Fay\"};\n    for (String name : log) {\n      System.out.println(name);\n    }\n  }\n}",
+      "language": "java",
+      "hint": "The last in is first out.",
+      "reveal": "Fay, Otis, Vera, Joss arrived in that order. Vera was third.",
+      "answer": {
+        "order": ["iFay", "iOtis", "iVera", "iJoss"]
+      },
+      "cost": 1,
+      "unlocks": ["c3"],
+      "isRedHerring": false,
+      "options": [],
+      "supports": ["Vera"],
+      "clears": ["Fay", "Otis", "Joss"],
+      "isDecisive": true,
+      "structure": "stack",
+      "prompt": "Rebuild arrival order from the exit log. Place the earliest arrival first.",
+      "question": "Rebuild arrival order from the exit log. Place the earliest arrival first.",
+      "slotLabels": ["FIRST IN", "", "", "LAST IN"],
+      "items": [
+        {
+          "id": "iFay",
+          "label": "Fay",
+          "suspectId": "Fay"
+        },
+        {
+          "id": "iOtis",
+          "label": "Otis",
+          "suspectId": "Otis"
+        },
+        {
+          "id": "iJoss",
+          "label": "Joss",
+          "suspectId": "Joss"
+        },
+        {
+          "id": "iVera",
+          "label": "Vera",
+          "suspectId": "Vera"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "type": "predict_output",
+      "title": "Laundry receipt",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int loads = 6;\n    System.out.println(loads % 4);\n  }\n}",
+      "language": "java",
+      "hint": "Keep the remainder after division by four.",
+      "reveal": "The receipt belongs to the laundry next door.",
+      "answer": {
+        "optionIndex": 2
+      },
+      "cost": 1,
+      "unlocks": [],
+      "isRedHerring": true,
+      "options": ["0", "1", "2", "3"],
+      "supports": [],
+      "clears": [],
+      "isDecisive": false,
+      "expectedOutput": "2",
+      "question": "What number is on this slip?"
+    },
+    {
+      "id": "c3",
+      "type": "interrogation",
+      "title": "Under the desk lamp",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    String[] log = {\"Joss\", \"Vera\", \"Otis\", \"Fay\"};\n    System.out.println(\"c1=\" + log.length);\n    System.out.println(\"c2=\" + log[1]);\n    System.out.println(\"c3=\" + log[0]);\n  }\n}",
+      "language": "java",
+      "hint": "Trace each print separately. Java starts counting at zero.",
+      "reveal": "Fay misremembered the log. The machine recorded Vera during the incident.",
+      "answer": {
+        "verdicts": {
+          "c1": true,
+          "c2": false,
+          "c3": true
+        }
+      },
+      "cost": 1,
+      "unlocks": ["c4"],
+      "isRedHerring": false,
+      "options": [],
+      "supports": ["Vera"],
+      "clears": [],
+      "isDecisive": true,
+      "claims": [
+        {
+          "id": "c1",
+          "text": "The log has 4 entries.",
+          "actual": "4",
+          "claimedValue": "4"
+        },
+        {
+          "id": "c2",
+          "text": "Otis was at the machine when it happened.",
+          "actual": "Vera",
+          "claimedValue": "Otis"
+        },
+        {
+          "id": "c3",
+          "text": "Joss is the first name printed.",
+          "actual": "Joss",
+          "claimedValue": "Joss"
+        }
+      ],
+      "suspectId": "Fay",
+      "intro": "Fay turns the strip over twice before speaking.",
+      "question": "Mark each statement as truth or lie."
+    },
+    {
+      "id": "c4",
+      "type": "alibi_check",
+      "title": "The signed register",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int slot = 2;\n    System.out.println(slot + 1);\n  }\n}",
+      "language": "java",
+      "hint": "Compare the signed statements with arrival order.",
+      "reveal": "Vera signed a false statement about arriving second.",
+      "answer": {
+        "suspectId": "Vera"
+      },
+      "cost": 1,
+      "unlocks": [],
+      "isRedHerring": false,
+      "options": [],
+      "supports": ["Vera"],
+      "clears": [],
+      "isDecisive": true,
+      "question": "Whose arrival statement contradicts the reconstructed register?"
+    }
+  ],
+  "solution": {
+    "culprit": "Vera",
+    "reasoning": "Vera arrived third. The stack reversed the line, putting Vera at the scanner on the second exit. The claim of arriving second contradicts the log."
+  },
+  "actionPoints": 5,
+  "xpReward": 150,
+  "isPublished": true,
+  "unlockRank": "Rookie",
+  "order": 6,
+  "concept": {
+    "name": "Stack / LIFO",
+    "summary": "Last in, first out. Deque.push places a name on top and pop removes that same end. Emptying the stack reverses arrival order."
+  },
+  "contentVersion": 1,
+  "replay": {
+    "language": "java",
+    "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> stack = new ArrayDeque<>();\n    stack.push(\"Fay\");\n    stack.push(\"Otis\");\n    stack.push(\"Vera\");\n    stack.push(\"Joss\");\n    String name = stack.pop();\n    System.out.println(name);\n    name = stack.pop();\n    String deletedBy = name; // ledger deletion\n    System.out.println(name);\n    name = stack.pop();\n    System.out.println(name);\n    name = stack.pop();\n    System.out.println(name);\n  }\n}",
+    "expectedOutput": "Joss\nVera\nOtis\nFay",
+    "steps": [
+      {
+        "step": 1,
+        "line": 4,
+        "event": "start",
+        "vars": {},
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": []
+          }
+        ],
+        "output": "",
+        "note": "Rain rattles the glass above an empty inspection tunnel.",
+        "keyMoment": false
+      },
+      {
+        "step": 2,
+        "line": 5,
+        "event": "push",
+        "vars": {},
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Fay",
+                "suspectId": "Fay"
+              }
+            ],
+            "highlight": {
+              "index": 0,
+              "kind": "push"
+            }
+          }
+        ],
+        "output": "",
+        "note": "Fay steps into the tunnel first.",
+        "keyMoment": false
+      },
+      {
+        "step": 3,
+        "line": 6,
+        "event": "push",
+        "vars": {},
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Fay",
+                "suspectId": "Fay"
+              },
+              {
+                "value": "Otis",
+                "suspectId": "Otis"
+              }
+            ],
+            "highlight": {
+              "index": 1,
+              "kind": "push"
+            }
+          }
+        ],
+        "output": "",
+        "note": "Otis follows Fay past the brass scanner.",
+        "keyMoment": false
+      },
+      {
+        "step": 4,
+        "line": 7,
+        "event": "push",
+        "vars": {},
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Fay",
+                "suspectId": "Fay"
+              },
+              {
+                "value": "Otis",
+                "suspectId": "Otis"
+              },
+              {
+                "value": "Vera",
+                "suspectId": "Vera"
+              }
+            ],
+            "highlight": {
+              "index": 2,
+              "kind": "push"
+            }
+          }
+        ],
+        "output": "",
+        "note": "Vera slips in behind Otis.",
+        "keyMoment": false
+      },
+      {
+        "step": 5,
+        "line": 8,
+        "event": "push",
+        "vars": {},
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Fay",
+                "suspectId": "Fay"
+              },
+              {
+                "value": "Otis",
+                "suspectId": "Otis"
+              },
+              {
+                "value": "Vera",
+                "suspectId": "Vera"
+              },
+              {
+                "value": "Joss",
+                "suspectId": "Joss"
+              }
+            ],
+            "highlight": {
+              "index": 3,
+              "kind": "push"
+            }
+          }
+        ],
+        "output": "",
+        "note": "Joss blocks the only way out.",
+        "keyMoment": false
+      },
+      {
+        "step": 6,
+        "line": 9,
+        "event": "pop",
+        "vars": {
+          "name": "Joss"
+        },
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Fay",
+                "suspectId": "Fay"
+              },
+              {
+                "value": "Otis",
+                "suspectId": "Otis"
+              },
+              {
+                "value": "Vera",
+                "suspectId": "Vera"
+              }
+            ]
+          }
+        ],
+        "output": "",
+        "note": "Joss backs out through the scanner.",
+        "keyMoment": false
+      },
+      {
+        "step": 7,
+        "line": 10,
+        "event": "print",
+        "vars": {
+          "name": "Joss"
+        },
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Fay",
+                "suspectId": "Fay"
+              },
+              {
+                "value": "Otis",
+                "suspectId": "Otis"
+              },
+              {
+                "value": "Vera",
+                "suspectId": "Vera"
+              }
+            ]
+          }
+        ],
+        "output": "Joss",
+        "note": "Joss appears on line 1 of the paper record.",
+        "keyMoment": false
+      },
+      {
+        "step": 8,
+        "line": 11,
+        "event": "pop",
+        "vars": {
+          "name": "Vera"
+        },
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Fay",
+                "suspectId": "Fay"
+              },
+              {
+                "value": "Otis",
+                "suspectId": "Otis"
+              }
+            ]
+          }
+        ],
+        "output": "Joss",
+        "note": "Vera backs out through the scanner.",
+        "keyMoment": false
+      },
+      {
+        "step": 9,
+        "line": 12,
+        "event": "delete",
+        "vars": {
+          "name": "Vera",
+          "deletedBy": "Vera"
+        },
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Fay",
+                "suspectId": "Fay"
+              },
+              {
+                "value": "Otis",
+                "suspectId": "Otis"
+              }
+            ]
+          }
+        ],
+        "output": "Joss",
+        "note": "The ledger entry vanishes as Vera touches the scanner.",
+        "keyMoment": true
+      },
+      {
+        "step": 10,
+        "line": 13,
+        "event": "print",
+        "vars": {
+          "name": "Vera",
+          "deletedBy": "Vera"
+        },
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Fay",
+                "suspectId": "Fay"
+              },
+              {
+                "value": "Otis",
+                "suspectId": "Otis"
+              }
+            ]
+          }
+        ],
+        "output": "Joss\nVera",
+        "note": "Vera appears on line 2 of the paper record.",
+        "keyMoment": false
+      },
+      {
+        "step": 11,
+        "line": 14,
+        "event": "pop",
+        "vars": {
+          "name": "Otis",
+          "deletedBy": "Vera"
+        },
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Fay",
+                "suspectId": "Fay"
+              }
+            ]
+          }
+        ],
+        "output": "Joss\nVera",
+        "note": "Otis backs out through the scanner.",
+        "keyMoment": false
+      },
+      {
+        "step": 12,
+        "line": 15,
+        "event": "print",
+        "vars": {
+          "name": "Otis",
+          "deletedBy": "Vera"
+        },
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Fay",
+                "suspectId": "Fay"
+              }
+            ]
+          }
+        ],
+        "output": "Joss\nVera\nOtis",
+        "note": "Otis appears on line 3 of the paper record.",
+        "keyMoment": false
+      },
+      {
+        "step": 13,
+        "line": 16,
+        "event": "pop",
+        "vars": {
+          "name": "Fay",
+          "deletedBy": "Vera"
+        },
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": []
+          }
+        ],
+        "output": "Joss\nVera\nOtis",
+        "note": "Fay backs out through the scanner.",
+        "keyMoment": false
+      },
+      {
+        "step": 14,
+        "line": 17,
+        "event": "print",
+        "vars": {
+          "name": "Fay",
+          "deletedBy": "Vera"
+        },
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": []
+          }
+        ],
+        "output": "Joss\nVera\nOtis\nFay",
+        "note": "Fay leaves last, tearing a hole in Vera’s alibi.",
+        "keyMoment": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,382 @@
+{
+  "caseId": "case-000",
+  "isTutorial": true,
+  "order": 0,
+  "title": "Training Day",
+  "difficulty": "Rookie",
+  "unlockRank": "Rookie",
+  "topic": "Tutorial",
+  "isPublished": true,
+  "contentVersion": 1,
+  "xpReward": 50,
+  "actionPoints": 6,
+  "tagline": "Three files, one forged seal. Learn the ropes.",
+  "setting": "Records office · 06:00",
+  "story": "Your first shift starts with a forgery. Ida, Leo and Pia each signed and sealed one file, stacking them in that order. The clerk took files from the top. The second file removed carried a forged seal. Only its signer could have forged it.",
+  "suspects": [
+    {
+      "id": "Ida",
+      "name": "Ida Hart",
+      "role": "Clerk",
+      "avatarSeed": "Ida",
+      "statement": "Mine came off last."
+    },
+    {
+      "id": "Leo",
+      "name": "Leo Moss",
+      "role": "Runner",
+      "avatarSeed": "Leo",
+      "statement": "My file came off first."
+    },
+    {
+      "id": "Pia",
+      "name": "Pia Lane",
+      "role": "Typist",
+      "avatarSeed": "Pia",
+      "statement": "My file was on top."
+    }
+  ],
+  "solution": {
+    "culprit": "Leo",
+    "reasoning": "Pia was on top. Removing her file exposed Leo’s forged seal. Ida was at the bottom. Only Leo lied about the order."
+  },
+  "concept": {
+    "name": "Stack / LIFO",
+    "summary": "Push adds to the top. Peek reads the top without moving it. Pop removes the top and returns it."
+  },
+  "replay": {
+    "language": "java",
+    "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> tray = new ArrayDeque<>();\n    tray.push(\"Ida\");\n    tray.push(\"Leo\");\n    tray.push(\"Pia\");\n    String name = tray.pop();\n    System.out.println(name);\n    name = tray.pop();\n    System.out.println(name);\n    name = tray.pop();\n    System.out.println(name);\n  }\n}",
+    "steps": [
+      {
+        "step": 1,
+        "line": 4,
+        "event": "start",
+        "note": "The dispatch tray starts empty.",
+        "keyMoment": false,
+        "structures": [
+          {
+            "id": "tray",
+            "type": "stack",
+            "label": "Dispatch tray",
+            "items": []
+          }
+        ],
+        "vars": {},
+        "output": ""
+      },
+      {
+        "step": 2,
+        "line": 5,
+        "event": "push",
+        "note": "Ida places a file on top.",
+        "keyMoment": false,
+        "structures": [
+          {
+            "id": "tray",
+            "type": "stack",
+            "label": "Dispatch tray",
+            "items": [
+              {
+                "value": "Ida",
+                "suspectId": "Ida"
+              }
+            ],
+            "highlight": {
+              "index": 0,
+              "kind": "push"
+            }
+          }
+        ],
+        "vars": {},
+        "output": ""
+      },
+      {
+        "step": 3,
+        "line": 6,
+        "event": "push",
+        "note": "Leo places a file on top.",
+        "keyMoment": false,
+        "structures": [
+          {
+            "id": "tray",
+            "type": "stack",
+            "label": "Dispatch tray",
+            "items": [
+              {
+                "value": "Ida",
+                "suspectId": "Ida"
+              },
+              {
+                "value": "Leo",
+                "suspectId": "Leo"
+              }
+            ],
+            "highlight": {
+              "index": 1,
+              "kind": "push"
+            }
+          }
+        ],
+        "vars": {},
+        "output": ""
+      },
+      {
+        "step": 4,
+        "line": 7,
+        "event": "push",
+        "note": "Pia places a file on top.",
+        "keyMoment": false,
+        "structures": [
+          {
+            "id": "tray",
+            "type": "stack",
+            "label": "Dispatch tray",
+            "items": [
+              {
+                "value": "Ida",
+                "suspectId": "Ida"
+              },
+              {
+                "value": "Leo",
+                "suspectId": "Leo"
+              },
+              {
+                "value": "Pia",
+                "suspectId": "Pia"
+              }
+            ],
+            "highlight": {
+              "index": 2,
+              "kind": "push"
+            }
+          }
+        ],
+        "vars": {},
+        "output": ""
+      },
+      {
+        "step": 5,
+        "line": 8,
+        "event": "pop",
+        "note": "Pia signed the next file off the tray.",
+        "keyMoment": false,
+        "structures": [
+          {
+            "id": "tray",
+            "type": "stack",
+            "label": "Dispatch tray",
+            "items": [
+              {
+                "value": "Ida",
+                "suspectId": "Ida"
+              },
+              {
+                "value": "Leo",
+                "suspectId": "Leo"
+              }
+            ]
+          }
+        ],
+        "vars": {
+          "name": "Pia"
+        },
+        "output": ""
+      },
+      {
+        "step": 6,
+        "line": 9,
+        "event": "print",
+        "note": "The log records Pia.",
+        "keyMoment": false,
+        "structures": [
+          {
+            "id": "tray",
+            "type": "stack",
+            "label": "Dispatch tray",
+            "items": [
+              {
+                "value": "Ida",
+                "suspectId": "Ida"
+              },
+              {
+                "value": "Leo",
+                "suspectId": "Leo"
+              }
+            ]
+          }
+        ],
+        "vars": {
+          "name": "Pia"
+        },
+        "output": "Pia"
+      },
+      {
+        "step": 7,
+        "line": 10,
+        "event": "pop",
+        "note": "The second file bears the false seal. Leo signed it.",
+        "keyMoment": true,
+        "structures": [
+          {
+            "id": "tray",
+            "type": "stack",
+            "label": "Dispatch tray",
+            "items": [
+              {
+                "value": "Ida",
+                "suspectId": "Ida"
+              }
+            ]
+          }
+        ],
+        "vars": {
+          "name": "Leo"
+        },
+        "output": "Pia"
+      },
+      {
+        "step": 8,
+        "line": 11,
+        "event": "print",
+        "note": "The log records Leo.",
+        "keyMoment": false,
+        "structures": [
+          {
+            "id": "tray",
+            "type": "stack",
+            "label": "Dispatch tray",
+            "items": [
+              {
+                "value": "Ida",
+                "suspectId": "Ida"
+              }
+            ]
+          }
+        ],
+        "vars": {
+          "name": "Leo"
+        },
+        "output": "Pia\nLeo"
+      },
+      {
+        "step": 9,
+        "line": 12,
+        "event": "pop",
+        "note": "Ida signed the next file off the tray.",
+        "keyMoment": false,
+        "structures": [
+          {
+            "id": "tray",
+            "type": "stack",
+            "label": "Dispatch tray",
+            "items": []
+          }
+        ],
+        "vars": {
+          "name": "Ida"
+        },
+        "output": "Pia\nLeo"
+      },
+      {
+        "step": 10,
+        "line": 13,
+        "event": "print",
+        "note": "The log records Ida.",
+        "keyMoment": false,
+        "structures": [
+          {
+            "id": "tray",
+            "type": "stack",
+            "label": "Dispatch tray",
+            "items": []
+          }
+        ],
+        "vars": {
+          "name": "Ida"
+        },
+        "output": "Pia\nLeo\nIda"
+      }
+    ],
+    "expectedOutput": "Pia\nLeo\nIda"
+  },
+  "clues": [
+    {
+      "id": "c1",
+      "type": "predict_output",
+      "title": "Top of the pile",
+      "language": "java",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> tray = new ArrayDeque<>();\n    tray.push(\"Ida\");\n    tray.push(\"Leo\");\n    tray.push(\"Pia\");\n    System.out.println(tray.peek());\n  }\n}",
+      "cost": 2,
+      "question": "Which name prints? Each push puts a file on top. Peek reads the top. ",
+      "answer": {
+        "optionIndex": 2
+      },
+      "hint": "Look at the final push.",
+      "reveal": "Pia signed the top file, so hers came off first.",
+      "options": ["Ida", "Leo", "Pia"],
+      "unlocks": ["c2"],
+      "isRedHerring": false,
+      "isDecisive": false,
+      "supports": [],
+      "clears": ["Pia"],
+      "expectedOutput": "Pia"
+    },
+    {
+      "id": "c2",
+      "type": "find_bug",
+      "title": "A stuck tray",
+      "language": "java",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> tray = new ArrayDeque<>();\n    tray.push(\"Ida\");\n    tray.push(\"Leo\");\n    tray.push(\"Pia\");\n    tray.peek();\n    System.out.println(tray.peek());\n  }\n}",
+      "cost": 2,
+      "question": "The first statement after the pushes must remove one file. Select the faulty line and its replacement.",
+      "answer": {
+        "line": 8,
+        "fixIndex": 1
+      },
+      "hint": "Peek reads. Pop removes. Keep the print line intact.",
+      "reveal": "Removing Pia exposes Leo’s file in second place.",
+      "options": ["tray.peek();", "tray.pop();", "tray.clear();"],
+      "unlocks": ["c3"],
+      "isRedHerring": false,
+      "isDecisive": true,
+      "supports": ["Leo"],
+      "clears": [],
+      "fixOptions": [
+        {
+          "label": "tray.peek();",
+          "replacement": "tray.peek();"
+        },
+        {
+          "label": "tray.pop();",
+          "replacement": "tray.pop();"
+        },
+        {
+          "label": "tray.clear();",
+          "replacement": "tray.clear();"
+        }
+      ],
+      "expectedOutputAfterFix": "Leo"
+    },
+    {
+      "id": "c3",
+      "type": "alibi_check",
+      "title": "Check the statements",
+      "language": "java",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> tray = new ArrayDeque<>();\n    tray.push(\"Ida\");\n    tray.push(\"Leo\");\n    tray.push(\"Pia\");\n    String name = tray.pop();\n    System.out.println(name);\n    name = tray.pop();\n    System.out.println(name);\n    name = tray.pop();\n    System.out.println(name);\n  }\n}",
+      "cost": 2,
+      "question": "Whose statement contradicts the log?",
+      "answer": {
+        "suspectId": "Leo"
+      },
+      "hint": "The last file added comes off first. Who else claimed first place?",
+      "reveal": "Leo claimed first place, but his seal was second.",
+      "options": [],
+      "unlocks": [],
+      "isRedHerring": false,
+      "isDecisive": true,
+      "supports": ["Leo"],
+      "clears": []
+    }
+  ]
+}

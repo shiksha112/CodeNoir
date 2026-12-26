@@ -1,0 +1,159 @@
+.rebuild li,
+.testimony button,
+.supplies :is(button, select, input) {
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 7px 10px;
+  margin: 4px;
+}
+.rebuild {
+  margin: 14px 0 24px;
+}
+.rebuild li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: grab;
+  background: #ffffff32;
+}
+.rebuild li b {
+  margin-right: auto;
+}
+.rebuild li button {
+  padding: 8px;
+}
+.rebuild.stack {
+  border: solid 3px;
+  border-top: 0;
+}
+.rebuild.queue {
+  border-block: 2px dashed;
+}
+.rebuild.array li {
+  border-radius: 0;
+}
+.testimony {
+  margin: 10px 0 20px;
+}
+.testimony button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bone);
+}
+.theory {
+  max-width: 1360px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.supplies {
+  margin: 12px 0;
+  font-size: 14px;
+}
+.supplies > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.supplies input {
+  width: min(210px, 60%);
+}
+.supplies button {
+  color: var(--amber);
+}
+.supplies input,
+.supplies select {
+  background: var(--steel);
+  max-width: 95%;
+}
+.cork {
+  height: clamp(300px, 53dvh, 740px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(#e2b47336 1px, transparent 1px) 0 0/6px 5px,
+    #68442f;
+  box-shadow: inset 0 0 45px #190c06;
+  border: 6px ridge #885537;
+}
+.cork svg {
+  position: absolute;
+  filter: drop-shadow(1px 3px 1px #180606a3);
+}
+.slip {
+  position: absolute;
+  width: 180px;
+  background: var(--bone);
+  color: var(--ink);
+  box-shadow: 2px 6px 9px #170b066e;
+  line-height: 1.3;
+  font-size: 13px;
+}
+.slip.note {
+  background: #ffe39d;
+}
+.slip.suspect {
+  border-bottom: 5px solid #a32f29;
+}
+.slip[data-picked="true"] {
+  outline: 4px solid var(--amber);
+  z-index: 2;
+}
+.slip button:first-child {
+  display: block;
+  text-align: left;
+  touch-action: none;
+  cursor: grab;
+  width: 100%;
+  padding: 18px 12px 10px;
+  max-height: 160px;
+  overflow: auto;
+  user-select: none;
+}
+.slip button:first-child:disabled {
+  opacity: 1;
+  touch-action: auto;
+  cursor: default;
+}
+.slip button:nth-child(2) {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0 8px;
+  font-size: 21px;
+}
+.slip small {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.slip strong {
+  display: block;
+  margin: 4px 0;
+}
+.slip:before {
+  content: "";
+  position: absolute;
+  left: 84px;
+  top: 2px;
+  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+  background: radial-gradient(at 30% 25%, #ffaca7, #ad1313 55%);
+  box-shadow: 1px 3px 4px #3015148f;
+  pointer-events: none;
+}
+.stringRow {
+  padding: 8px;
+  border-bottom: 1px solid var(--steel);
+}
+.stringRow button {
+  color: var(--amber);
+  text-decoration: underline;
+}
+@media (max-width: 600px) {
+  dialog.warrant:has(.theory) {
+    padding: 12px;
+  }
+  .supplies :is(button, input, select) {
+    padding: 6px;
+    margin: 2px;
+  }
+}

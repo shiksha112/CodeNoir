@@ -1,0 +1,1295 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CodeNoir",
+    "version": "1.0.0",
+    "description": "GET /api/auth/me?probe=1 sets csrf. Echo it as X-CSRF-Token on every write. Normal JSON responses wrap data in {success,data}."
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "session"
+      }
+    }
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Liveness",
+        "tags": [
+          "health"
+        ],
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "summary": "Database ping",
+        "tags": [
+          "health"
+        ],
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        }
+      }
+    },
+    "/api/public/stats": {
+      "get": {
+        "summary": "Public case and real account counts",
+        "tags": [
+          "public"
+        ],
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        }
+      }
+    },
+    "/api/public/cases-preview": {
+      "get": {
+        "summary": "Up to six safe case previews",
+        "tags": [
+          "public"
+        ],
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "summary": "Session and CSRF cookie bootstrap",
+        "tags": [
+          "auth"
+        ],
+        "parameters": [
+          {
+            "name": "probe",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "summary": "Sign in",
+        "tags": [
+          "auth"
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "email": "sam@example.com",
+                "password": "sample-passphrase"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "summary": "Register",
+        "tags": [
+          "auth"
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "Sam",
+                "email": "sam@example.com",
+                "password": "sample-passphrase"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "summary": "Clear session",
+        "tags": [
+          "auth"
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout-all": {
+      "post": {
+        "summary": "Invalidate all sessions",
+        "tags": [
+          "auth"
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/change-password": {
+      "post": {
+        "summary": "Change password and revoke sessions",
+        "tags": [
+          "auth"
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "currentPassword": "sample-passphrase",
+                "newPassword": "new-passphrase"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/guest": {
+      "post": {
+        "summary": "Create 24-hour guest",
+        "tags": [
+          "auth"
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/guest/upgrade": {
+      "post": {
+        "summary": "Convert guest in place",
+        "tags": [
+          "auth"
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "Sam",
+                "email": "sam@example.com",
+                "password": "sample-passphrase"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/me/export": {
+      "get": {
+        "summary": "Download account JSON",
+        "tags": [
+          "users"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON attachment with profile, attempts and events"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        }
+      }
+    },
+    "/api/users/me": {
+      "delete": {
+        "summary": "Delete account and play data",
+        "tags": [
+          "users"
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "password": "sample-passphrase"
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Edit detective profile",
+        "tags": [
+          "users"
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "leaderboardVisible": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/me/settings": {
+      "patch": {
+        "summary": "Replace display and audio settings",
+        "tags": [
+          "users"
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "settings": {
+                  "fx": "auto",
+                  "codeFontSize": "M",
+                  "sound": {
+                    "mute": true,
+                    "volume": 0.3,
+                    "ui": true,
+                    "effects": true,
+                    "ambience": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/me/onboarding": {
+      "patch": {
+        "summary": "Set tour and welcome flags",
+        "tags": [
+          "users"
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "tourDone": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/me/profile": {
+      "get": {
+        "summary": "Private profile and activity",
+        "tags": [
+          "users"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        }
+      }
+    },
+    "/api/users/{userId}/profile": {
+      "get": {
+        "summary": "Public profile subject to visibility",
+        "tags": [
+          "users"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        }
+      }
+    },
+    "/api/daily": {
+      "get": {
+        "summary": "Daily assignment and personal result",
+        "tags": [
+          "daily"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        }
+      }
+    },
+    "/api/leaderboard": {
+      "get": {
+        "summary": "Paginated daily weekly or alltime standings",
+        "tags": [
+          "leaderboard"
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        }
+      }
+    },
+    "/api/cases": {
+      "get": {
+        "summary": "Published case summaries",
+        "tags": [
+          "cases"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        }
+      }
+    },
+    "/api/cases/{caseId}": {
+      "get": {
+        "summary": "Read briefing",
+        "tags": [
+          "cases"
+        ],
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        }
+      }
+    },
+    "/api/cases/{caseId}/start": {
+      "post": {
+        "summary": "Start or resume story or daily mode",
+        "tags": [
+          "cases"
+        ],
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "mode": "story"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{caseId}/attempt": {
+      "get": {
+        "summary": "Active attempt without answers",
+        "description": "Includes evidence.solved, evidence.required, evidence.needsDecisive and evidence.eligible. Start and resume return the same progress.",
+        "tags": [
+          "cases"
+        ],
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        }
+      }
+    },
+    "/api/cases/{caseId}/clues/{clueId}/inspect": {
+      "post": {
+        "summary": "Spend AP and open clue",
+        "tags": [
+          "cases"
+        ],
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "clueId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{caseId}/clues/{clueId}/answer": {
+      "post": {
+        "summary": "Submit one complete answer",
+        "tags": [
+          "cases"
+        ],
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "clueId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "optionIndex": 2
+              }
+            }
+          }
+        },
+        "description": "Supply optionIndex, both line and fixIndex, suspectId, order (item ID array), or verdicts (claim ID to boolean)."
+      }
+    },
+    "/api/cases/{caseId}/clues/{clueId}/hint": {
+      "post": {
+        "summary": "Reveal hint",
+        "tags": [
+          "cases"
+        ],
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "clueId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{caseId}/board": {
+      "get": {
+        "summary": "Read active evidence board",
+        "tags": [
+          "cases"
+        ],
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        }
+      },
+      "put": {
+        "summary": "Save board using revision",
+        "tags": [
+          "cases"
+        ],
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "rev": 0,
+                "nodes": [],
+                "links": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{caseId}/accuse": {
+      "post": {
+        "summary": "File warrant",
+        "description": "The server checks the current attempt for two solved clues and a decisive finding when reachable. Insufficient evidence returns 409 without spending AP or an accusation. Training Day is exempt.",
+        "tags": [
+          "cases"
+        ],
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "suspectId": "Leo"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{caseId}/verdict": {
+      "get": {
+        "summary": "Final result and board review",
+        "tags": [
+          "cases"
+        ],
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        }
+      }
+    },
+    "/api/cases/{caseId}/replay": {
+      "get": {
+        "summary": "Revisit a completed file",
+        "tags": [
+          "cases"
+        ],
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful result"
+          },
+          "default": {
+            "description": "400 invalid fields, 401 session, 403 denied, 404 missing, 409 conflict, 429 rate limit, 503 DB offline"
+          }
+        }
+      }
+    }
+  }
+}

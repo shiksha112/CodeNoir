@@ -1,0 +1,642 @@
+{
+  "caseId": "case-003",
+  "title": "The Off-By-One Alibi",
+  "topic": "Array",
+  "difficulty": "Rookie",
+  "unlockRank": "Rookie",
+  "order": 3,
+  "xpReward": 180,
+  "actionPoints": 5,
+  "contentVersion": 1,
+  "isPublished": true,
+  "suspects": [
+    {
+      "id": "Ada",
+      "name": "Ada Bell",
+      "role": "Projectionist",
+      "statement": "I took the first slot.",
+      "avatarSeed": "Ada Bell"
+    },
+    {
+      "id": "Bea",
+      "name": "Bea Lane",
+      "role": "Usher",
+      "statement": "I was right after Ada.",
+      "avatarSeed": "Bea Lane"
+    },
+    {
+      "id": "Cal",
+      "name": "Cal Ford",
+      "role": "Editor",
+      "statement": "I signed before Dex.",
+      "avatarSeed": "Cal Ford"
+    },
+    {
+      "id": "Dex",
+      "name": "Dex Rowe",
+      "role": "Producer",
+      "statement": "I was gone before Cal arrived.",
+      "avatarSeed": "Dex Rowe"
+    }
+  ],
+  "setting": "Bijou Cinema · 23:40 · Last screening",
+  "tagline": "One missing frame. Four signed slots.",
+  "story": "The final reel vanished during the last signed slot. The booth admits one person at a time. Its immutable arrival array survived, but a faulty report left a name off the page. Only the last entrant could have taken the film.",
+  "concept": {
+    "name": "Array / Bounds",
+    "summary": "Indices start at zero and end one before length. A strict upper bound visits the last entry without reading past the array."
+  },
+  "solution": {
+    "culprit": "Dex",
+    "reasoning": "Index 3 is the last slot. Dex followed Cal and had exclusive access when the reel disappeared."
+  },
+  "clues": [
+    {
+      "id": "c1",
+      "type": "predict_output",
+      "title": "The strip",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    String[] log = {\"Ada\", \"Bea\", \"Cal\", \"Dex\"};\n    System.out.println(log[log.length - 2]);\n  }\n}",
+      "language": "java",
+      "cost": 1,
+      "question": "What does this record print?",
+      "options": ["Ada", "Bea", "Cal", "Dex"],
+      "answer": {
+        "optionIndex": 2
+      },
+      "hint": "Subtract two from the length, then count from zero.",
+      "reveal": "Cal occupied the penultimate slot.",
+      "isRedHerring": false,
+      "unlocks": ["c3"],
+      "expectedOutput": "Cal",
+      "supports": [],
+      "clears": ["Cal"],
+      "isDecisive": false
+    },
+    {
+      "id": "c2",
+      "type": "predict_output",
+      "title": "Service desk",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] jobs = {7, 12, 8};\n    System.out.println(jobs[1]);\n  }\n}",
+      "language": "java",
+      "cost": 1,
+      "question": "Which maintenance number prints?",
+      "options": ["1", "3", "7", "12"],
+      "answer": {
+        "optionIndex": 3
+      },
+      "hint": "Index one means the second element.",
+      "reveal": "This service slip belongs to a different machine.",
+      "isRedHerring": true,
+      "unlocks": [],
+      "expectedOutput": "12",
+      "supports": [],
+      "clears": [],
+      "isDecisive": false
+    },
+    {
+      "id": "c3",
+      "type": "find_bug",
+      "title": "Damaged report",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    String[] log = {\"Ada\", \"Bea\", \"Cal\", \"Dex\"};\n    for (int i = 0; i <= log.length; i++) {\n      System.out.println(log[i]);\n    }\n  }\n}",
+      "language": "java",
+      "cost": 1,
+      "question": "Which loop line must change to print every slot once and terminate normally?",
+      "options": [
+        "for (int i = 1; i < log.length; i++) {",
+        "for (int i = 0; i < log.length; i++) {",
+        "for (int i = 0; i < log.length - 1; i++) {"
+      ],
+      "answer": {
+        "line": 5,
+        "fixIndex": 1
+      },
+      "hint": "Length itself is outside the array.",
+      "reveal": "The valid range runs from 0 through 3.",
+      "isRedHerring": false,
+      "unlocks": ["c4"],
+      "fixOptions": [
+        {
+          "label": "for (int i = 1; i < log.length; i++) {",
+          "replacement": "    for (int i = 1; i < log.length; i++) {"
+        },
+        {
+          "label": "for (int i = 0; i < log.length; i++) {",
+          "replacement": "    for (int i = 0; i < log.length; i++) {"
+        },
+        {
+          "label": "for (int i = 0; i < log.length - 1; i++) {",
+          "replacement": "    for (int i = 0; i < log.length - 1; i++) {"
+        }
+      ],
+      "expectedOutputAfterFix": "Ada\nBea\nCal\nDex",
+      "supports": ["Dex"],
+      "clears": [],
+      "isDecisive": true
+    },
+    {
+      "id": "c4",
+      "type": "alibi_check",
+      "title": "Sworn testimony",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    String[] log = {\"Ada\", \"Bea\", \"Cal\", \"Dex\"};\n    int i = 0;\n    String name = log[i];\n    System.out.println(name);\n    i = 1;\n    name = log[i];\n    System.out.println(name);\n    i = 2;\n    name = log[i];\n    System.out.println(name);\n    i = 3;\n    name = log[i];\n    System.out.println(name);\n  }\n}",
+      "language": "java",
+      "cost": 2,
+      "question": "The last slot held the thief. Whose statement is false?",
+      "options": ["Ada Bell", "Bea Lane", "Cal Ford", "Dex Rowe"],
+      "answer": {
+        "suspectId": "Dex"
+      },
+      "hint": "Compare the final two names.",
+      "reveal": "Index 3 is the last slot.",
+      "isRedHerring": false,
+      "unlocks": [],
+      "supports": ["Dex"],
+      "clears": [],
+      "isDecisive": true
+    }
+  ],
+  "replay": {
+    "language": "java",
+    "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    String[] log = {\"Ada\", \"Bea\", \"Cal\", \"Dex\"};\n    int i = 0;\n    String name = log[i];\n    System.out.println(name);\n    i = 1;\n    name = log[i];\n    System.out.println(name);\n    i = 2;\n    name = log[i];\n    System.out.println(name);\n    i = 3;\n    name = log[i];\n    System.out.println(name);\n  }\n}",
+    "expectedOutput": "Ada\nBea\nCal\nDex",
+    "steps": [
+      {
+        "step": 1,
+        "line": 4,
+        "event": "start",
+        "note": "Four slots survived the fire.",
+        "keyMoment": false,
+        "vars": {},
+        "structures": [
+          {
+            "id": "record",
+            "label": "Arrival log",
+            "type": "array",
+            "items": [
+              {
+                "value": "Ada"
+              },
+              {
+                "value": "Bea"
+              },
+              {
+                "value": "Cal"
+              },
+              {
+                "value": "Dex"
+              }
+            ],
+            "pointers": {}
+          }
+        ],
+        "output": ""
+      },
+      {
+        "step": 2,
+        "line": 5,
+        "event": "assign",
+        "note": "The projector clicks to slot 0.",
+        "keyMoment": false,
+        "vars": {
+          "i": 0
+        },
+        "structures": [
+          {
+            "id": "record",
+            "label": "Arrival log",
+            "type": "array",
+            "items": [
+              {
+                "value": "Ada"
+              },
+              {
+                "value": "Bea"
+              },
+              {
+                "value": "Cal"
+              },
+              {
+                "value": "Dex"
+              }
+            ],
+            "pointers": {
+              "i": 0
+            }
+          }
+        ],
+        "output": ""
+      },
+      {
+        "step": 3,
+        "line": 6,
+        "event": "assign",
+        "note": "Ada signs the booth register.",
+        "keyMoment": false,
+        "vars": {
+          "i": 0,
+          "name": "Ada"
+        },
+        "structures": [
+          {
+            "id": "record",
+            "label": "Arrival log",
+            "type": "array",
+            "items": [
+              {
+                "value": "Ada"
+              },
+              {
+                "value": "Bea"
+              },
+              {
+                "value": "Cal"
+              },
+              {
+                "value": "Dex"
+              }
+            ],
+            "pointers": {
+              "i": 0
+            },
+            "highlight": {
+              "index": 0,
+              "kind": "found"
+            }
+          }
+        ],
+        "output": ""
+      },
+      {
+        "step": 4,
+        "line": 7,
+        "event": "print",
+        "note": "A name settles on the report.",
+        "keyMoment": false,
+        "vars": {
+          "i": 0,
+          "name": "Ada"
+        },
+        "structures": [
+          {
+            "id": "record",
+            "label": "Arrival log",
+            "type": "array",
+            "items": [
+              {
+                "value": "Ada"
+              },
+              {
+                "value": "Bea"
+              },
+              {
+                "value": "Cal"
+              },
+              {
+                "value": "Dex"
+              }
+            ],
+            "pointers": {
+              "i": 0
+            }
+          }
+        ],
+        "output": "Ada"
+      },
+      {
+        "step": 5,
+        "line": 8,
+        "event": "assign",
+        "note": "The projector clicks to slot 1.",
+        "keyMoment": false,
+        "vars": {
+          "i": 1,
+          "name": "Ada"
+        },
+        "structures": [
+          {
+            "id": "record",
+            "label": "Arrival log",
+            "type": "array",
+            "items": [
+              {
+                "value": "Ada"
+              },
+              {
+                "value": "Bea"
+              },
+              {
+                "value": "Cal"
+              },
+              {
+                "value": "Dex"
+              }
+            ],
+            "pointers": {
+              "i": 1
+            }
+          }
+        ],
+        "output": "Ada"
+      },
+      {
+        "step": 6,
+        "line": 9,
+        "event": "assign",
+        "note": "Bea signs the booth register.",
+        "keyMoment": false,
+        "vars": {
+          "i": 1,
+          "name": "Bea"
+        },
+        "structures": [
+          {
+            "id": "record",
+            "label": "Arrival log",
+            "type": "array",
+            "items": [
+              {
+                "value": "Ada"
+              },
+              {
+                "value": "Bea"
+              },
+              {
+                "value": "Cal"
+              },
+              {
+                "value": "Dex"
+              }
+            ],
+            "pointers": {
+              "i": 1
+            },
+            "highlight": {
+              "index": 1,
+              "kind": "found"
+            }
+          }
+        ],
+        "output": "Ada"
+      },
+      {
+        "step": 7,
+        "line": 10,
+        "event": "print",
+        "note": "A name settles on the report.",
+        "keyMoment": false,
+        "vars": {
+          "i": 1,
+          "name": "Bea"
+        },
+        "structures": [
+          {
+            "id": "record",
+            "label": "Arrival log",
+            "type": "array",
+            "items": [
+              {
+                "value": "Ada"
+              },
+              {
+                "value": "Bea"
+              },
+              {
+                "value": "Cal"
+              },
+              {
+                "value": "Dex"
+              }
+            ],
+            "pointers": {
+              "i": 1
+            }
+          }
+        ],
+        "output": "Ada\nBea"
+      },
+      {
+        "step": 8,
+        "line": 11,
+        "event": "assign",
+        "note": "The projector clicks to slot 2.",
+        "keyMoment": false,
+        "vars": {
+          "i": 2,
+          "name": "Bea"
+        },
+        "structures": [
+          {
+            "id": "record",
+            "label": "Arrival log",
+            "type": "array",
+            "items": [
+              {
+                "value": "Ada"
+              },
+              {
+                "value": "Bea"
+              },
+              {
+                "value": "Cal"
+              },
+              {
+                "value": "Dex"
+              }
+            ],
+            "pointers": {
+              "i": 2
+            }
+          }
+        ],
+        "output": "Ada\nBea"
+      },
+      {
+        "step": 9,
+        "line": 12,
+        "event": "assign",
+        "note": "Cal signs the booth register.",
+        "keyMoment": false,
+        "vars": {
+          "i": 2,
+          "name": "Cal"
+        },
+        "structures": [
+          {
+            "id": "record",
+            "label": "Arrival log",
+            "type": "array",
+            "items": [
+              {
+                "value": "Ada"
+              },
+              {
+                "value": "Bea"
+              },
+              {
+                "value": "Cal"
+              },
+              {
+                "value": "Dex"
+              }
+            ],
+            "pointers": {
+              "i": 2
+            },
+            "highlight": {
+              "index": 2,
+              "kind": "found"
+            }
+          }
+        ],
+        "output": "Ada\nBea"
+      },
+      {
+        "step": 10,
+        "line": 13,
+        "event": "print",
+        "note": "A name settles on the report.",
+        "keyMoment": false,
+        "vars": {
+          "i": 2,
+          "name": "Cal"
+        },
+        "structures": [
+          {
+            "id": "record",
+            "label": "Arrival log",
+            "type": "array",
+            "items": [
+              {
+                "value": "Ada"
+              },
+              {
+                "value": "Bea"
+              },
+              {
+                "value": "Cal"
+              },
+              {
+                "value": "Dex"
+              }
+            ],
+            "pointers": {
+              "i": 2
+            }
+          }
+        ],
+        "output": "Ada\nBea\nCal"
+      },
+      {
+        "step": 11,
+        "line": 14,
+        "event": "assign",
+        "note": "The projector clicks to slot 3.",
+        "keyMoment": false,
+        "vars": {
+          "i": 3,
+          "name": "Cal"
+        },
+        "structures": [
+          {
+            "id": "record",
+            "label": "Arrival log",
+            "type": "array",
+            "items": [
+              {
+                "value": "Ada"
+              },
+              {
+                "value": "Bea"
+              },
+              {
+                "value": "Cal"
+              },
+              {
+                "value": "Dex"
+              }
+            ],
+            "pointers": {
+              "i": 3
+            }
+          }
+        ],
+        "output": "Ada\nBea\nCal"
+      },
+      {
+        "step": 12,
+        "line": 15,
+        "event": "assign",
+        "note": "Dex signs the booth register.",
+        "keyMoment": true,
+        "vars": {
+          "i": 3,
+          "name": "Dex"
+        },
+        "structures": [
+          {
+            "id": "record",
+            "label": "Arrival log",
+            "type": "array",
+            "items": [
+              {
+                "value": "Ada"
+              },
+              {
+                "value": "Bea"
+              },
+              {
+                "value": "Cal"
+              },
+              {
+                "value": "Dex"
+              }
+            ],
+            "pointers": {
+              "i": 3
+            },
+            "highlight": {
+              "index": 3,
+              "kind": "found"
+            }
+          }
+        ],
+        "output": "Ada\nBea\nCal"
+      },
+      {
+        "step": 13,
+        "line": 16,
+        "event": "print",
+        "note": "Dex closes the list after Cal.",
+        "keyMoment": false,
+        "vars": {
+          "i": 3,
+          "name": "Dex"
+        },
+        "structures": [
+          {
+            "id": "record",
+            "label": "Arrival log",
+            "type": "array",
+            "items": [
+              {
+                "value": "Ada"
+              },
+              {
+                "value": "Bea"
+              },
+              {
+                "value": "Cal"
+              },
+              {
+                "value": "Dex"
+              }
+            ],
+            "pointers": {
+              "i": 3
+            }
+          }
+        ],
+        "output": "Ada\nBea\nCal\nDex"
+      }
+    ]
+  }
+}

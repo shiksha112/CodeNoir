@@ -1,0 +1,549 @@
+{
+  "caseId": "case-001",
+  "title": "The Missing Vault Entry",
+  "difficulty": "Rookie",
+  "topic": "Stack",
+  "tagline": "A vanished ledger and a door that only opens one way.",
+  "story": "At 2:15 AM, rain hammered the brass doors of Meridian Bank. A signed entry had vanished from the vault ledger. Four employees had filed into a narrow inspection tunnel with no room to pass. They backed out through the same door, one at a time. The deletion came from the exit scanner during the second departure. Only the person leaving could touch it.",
+  "setting": "Meridian Bank · 02:15 AM · Heavy rain",
+  "suspects": [
+    {
+      "name": "Ava Shaw",
+      "id": "Ava",
+      "avatarSeed": "Ava Shaw",
+      "role": "Teller",
+      "statement": "I was the last one out."
+    },
+    {
+      "name": "Milo Fox",
+      "id": "Milo",
+      "avatarSeed": "Milo Fox",
+      "role": "Guard",
+      "statement": "Noel had already left when I backed out."
+    },
+    {
+      "name": "June Lake",
+      "id": "June",
+      "avatarSeed": "June Lake",
+      "role": "Auditor",
+      "statement": "I left the tunnel last."
+    },
+    {
+      "name": "Noel Hart",
+      "id": "Noel",
+      "avatarSeed": "Noel Hart",
+      "role": "Manager",
+      "statement": "I was first through the exit."
+    }
+  ],
+  "clues": [
+    {
+      "id": "c1",
+      "type": "predict_output",
+      "title": "The access log",
+      "cost": 1,
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> stack = new ArrayDeque<>();\n    stack.push(\"Ava\");\n    stack.push(\"Milo\");\n    stack.push(\"June\");\n    stack.push(\"Noel\");\n    System.out.println(stack.pop());\n  }\n}",
+      "language": "java",
+      "question": "Which name does pop() print on the access terminal?",
+      "options": ["Ava", "Milo", "June", "Noel"],
+      "answer": {
+        "optionIndex": 3
+      },
+      "hint": "Each push covers the previous entry. Which name is on top?",
+      "isRedHerring": false,
+      "unlocks": ["c3"],
+      "reveal": "Noel came out first. The last arrival is nearest the door.",
+      "expectedOutput": "Noel",
+      "supports": [],
+      "clears": ["Noel"],
+      "isDecisive": false
+    },
+    {
+      "id": "c2",
+      "type": "predict_output",
+      "title": "Maintenance relay",
+      "cost": 1,
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<Integer> stack = new ArrayDeque<>();\n    stack.push(17);\n    stack.push(22);\n    stack.push(31);\n    stack.pop();\n    stack.push(45);\n    System.out.println(stack.pop());\n  }\n}",
+      "language": "java",
+      "question": "Which maintenance ID does the second pop() return?",
+      "options": ["17", "22", "31", "45"],
+      "answer": {
+        "optionIndex": 3
+      },
+      "hint": "Check the top after push(45).",
+      "isRedHerring": true,
+      "unlocks": [],
+      "reveal": "Repair 45 was processed next on a separate maintenance terminal.",
+      "expectedOutput": "45",
+      "supports": [],
+      "clears": [],
+      "isDecisive": false
+    },
+    {
+      "id": "c3",
+      "type": "find_bug",
+      "title": "Exit routine",
+      "cost": 1,
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> stack = new ArrayDeque<>();\n    stack.push(\"Ava\");\n    stack.push(\"Milo\");\n    stack.push(\"June\");\n    stack.push(\"Noel\");\n    while (stack.size() > 1) {\n      System.out.println(stack.pop());\n    }\n  }\n}",
+      "language": "java",
+      "question": "Select the faulty line and the replacement that prints every name exactly once without an extra removal.",
+      "options": [
+        "while (stack.size() > 2) {",
+        "while (!stack.isEmpty()) {",
+        "while (stack.size() == 1) {"
+      ],
+      "answer": {
+        "line": 9,
+        "fixIndex": 1
+      },
+      "hint": "What happens to the loop when size() reaches one?",
+      "isRedHerring": false,
+      "unlocks": ["c4"],
+      "reveal": "The loop skipped the final person. The complete exit order is Noel, June, Milo, Ava.",
+      "fixOptions": [
+        {
+          "label": "while (stack.size() > 2) {",
+          "replacement": "    while (stack.size() > 2) {"
+        },
+        {
+          "label": "while (!stack.isEmpty()) {",
+          "replacement": "    while (!stack.isEmpty()) {"
+        },
+        {
+          "label": "while (stack.size() == 1) {",
+          "replacement": "    while (stack.size() == 1) {"
+        }
+      ],
+      "expectedOutputAfterFix": "Noel\nJune\nMilo\nAva",
+      "supports": ["June"],
+      "clears": [],
+      "isDecisive": true
+    },
+    {
+      "id": "c4",
+      "type": "alibi_check",
+      "title": "The missing minute",
+      "cost": 2,
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> stack = new ArrayDeque<>();\n    stack.push(\"Ava\");\n    stack.push(\"Milo\");\n    stack.push(\"June\");\n    stack.push(\"Noel\");\n    int incident = 2;\n    for (int n = 1; !stack.isEmpty(); n++) {\n      String name = stack.pop();\n      if (n == incident) System.out.println(name);\n    }\n  }\n}",
+      "language": "java",
+      "question": "The deletion is marked by incident. Whose testimony conflicts with the Java log?",
+      "options": ["Ava Shaw", "Milo Fox", "June Lake", "Noel Hart"],
+      "answer": {
+        "suspectId": "June"
+      },
+      "hint": "Follow each pop() until n reaches incident.",
+      "isRedHerring": false,
+      "unlocks": [],
+      "reveal": "June was second out, at the precise moment the ledger changed. She could not have left last.",
+      "supports": ["June"],
+      "clears": [],
+      "isDecisive": true
+    }
+  ],
+  "solution": {
+    "culprit": "June",
+    "reasoning": "LIFO reverses arrival order. Noel, June, Milo, Ava left in that sequence. Only June Lake had access at the recorded time."
+  },
+  "actionPoints": 5,
+  "xpReward": 150,
+  "isPublished": true,
+  "unlockRank": "Rookie",
+  "order": 1,
+  "concept": {
+    "name": "Stack / LIFO",
+    "summary": "Last in, first out. Deque.push places a name on top and pop removes that same end. Emptying the stack reverses arrival order."
+  },
+  "contentVersion": 3,
+  "replay": {
+    "language": "java",
+    "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> stack = new ArrayDeque<>();\n    stack.push(\"Ava\");\n    stack.push(\"Milo\");\n    stack.push(\"June\");\n    stack.push(\"Noel\");\n    String name = stack.pop();\n    System.out.println(name);\n    name = stack.pop();\n    String deletedBy = name; // ledger deletion\n    System.out.println(name);\n    name = stack.pop();\n    System.out.println(name);\n    name = stack.pop();\n    System.out.println(name);\n  }\n}",
+    "expectedOutput": "Noel\nJune\nMilo\nAva",
+    "steps": [
+      {
+        "step": 1,
+        "line": 4,
+        "event": "start",
+        "vars": {},
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": []
+          }
+        ],
+        "output": "",
+        "note": "Rain rattles the glass above an empty inspection tunnel.",
+        "keyMoment": false
+      },
+      {
+        "step": 2,
+        "line": 5,
+        "event": "push",
+        "vars": {},
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Ava",
+                "suspectId": "Ava"
+              }
+            ],
+            "highlight": {
+              "index": 0,
+              "kind": "push"
+            }
+          }
+        ],
+        "output": "",
+        "note": "Ava steps into the tunnel first.",
+        "keyMoment": false
+      },
+      {
+        "step": 3,
+        "line": 6,
+        "event": "push",
+        "vars": {},
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Ava",
+                "suspectId": "Ava"
+              },
+              {
+                "value": "Milo",
+                "suspectId": "Milo"
+              }
+            ],
+            "highlight": {
+              "index": 1,
+              "kind": "push"
+            }
+          }
+        ],
+        "output": "",
+        "note": "Milo follows Ava past the brass scanner.",
+        "keyMoment": false
+      },
+      {
+        "step": 4,
+        "line": 7,
+        "event": "push",
+        "vars": {},
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Ava",
+                "suspectId": "Ava"
+              },
+              {
+                "value": "Milo",
+                "suspectId": "Milo"
+              },
+              {
+                "value": "June",
+                "suspectId": "June"
+              }
+            ],
+            "highlight": {
+              "index": 2,
+              "kind": "push"
+            }
+          }
+        ],
+        "output": "",
+        "note": "June slips in behind Milo.",
+        "keyMoment": false
+      },
+      {
+        "step": 5,
+        "line": 8,
+        "event": "push",
+        "vars": {},
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Ava",
+                "suspectId": "Ava"
+              },
+              {
+                "value": "Milo",
+                "suspectId": "Milo"
+              },
+              {
+                "value": "June",
+                "suspectId": "June"
+              },
+              {
+                "value": "Noel",
+                "suspectId": "Noel"
+              }
+            ],
+            "highlight": {
+              "index": 3,
+              "kind": "push"
+            }
+          }
+        ],
+        "output": "",
+        "note": "Noel blocks the only way out.",
+        "keyMoment": false
+      },
+      {
+        "step": 6,
+        "line": 9,
+        "event": "pop",
+        "vars": {
+          "name": "Noel"
+        },
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Ava",
+                "suspectId": "Ava"
+              },
+              {
+                "value": "Milo",
+                "suspectId": "Milo"
+              },
+              {
+                "value": "June",
+                "suspectId": "June"
+              }
+            ]
+          }
+        ],
+        "output": "",
+        "note": "Noel backs out through the scanner.",
+        "keyMoment": false
+      },
+      {
+        "step": 7,
+        "line": 10,
+        "event": "print",
+        "vars": {
+          "name": "Noel"
+        },
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Ava",
+                "suspectId": "Ava"
+              },
+              {
+                "value": "Milo",
+                "suspectId": "Milo"
+              },
+              {
+                "value": "June",
+                "suspectId": "June"
+              }
+            ]
+          }
+        ],
+        "output": "Noel",
+        "note": "Noel appears on line 1 of the paper record.",
+        "keyMoment": false
+      },
+      {
+        "step": 8,
+        "line": 11,
+        "event": "pop",
+        "vars": {
+          "name": "June"
+        },
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Ava",
+                "suspectId": "Ava"
+              },
+              {
+                "value": "Milo",
+                "suspectId": "Milo"
+              }
+            ]
+          }
+        ],
+        "output": "Noel",
+        "note": "June backs out through the scanner.",
+        "keyMoment": false
+      },
+      {
+        "step": 9,
+        "line": 12,
+        "event": "delete",
+        "vars": {
+          "name": "June",
+          "deletedBy": "June"
+        },
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Ava",
+                "suspectId": "Ava"
+              },
+              {
+                "value": "Milo",
+                "suspectId": "Milo"
+              }
+            ]
+          }
+        ],
+        "output": "Noel",
+        "note": "The ledger entry vanishes as June touches the scanner.",
+        "keyMoment": true
+      },
+      {
+        "step": 10,
+        "line": 13,
+        "event": "print",
+        "vars": {
+          "name": "June",
+          "deletedBy": "June"
+        },
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Ava",
+                "suspectId": "Ava"
+              },
+              {
+                "value": "Milo",
+                "suspectId": "Milo"
+              }
+            ]
+          }
+        ],
+        "output": "Noel\nJune",
+        "note": "June appears on line 2 of the paper record.",
+        "keyMoment": false
+      },
+      {
+        "step": 11,
+        "line": 14,
+        "event": "pop",
+        "vars": {
+          "name": "Milo",
+          "deletedBy": "June"
+        },
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Ava",
+                "suspectId": "Ava"
+              }
+            ]
+          }
+        ],
+        "output": "Noel\nJune",
+        "note": "Milo backs out through the scanner.",
+        "keyMoment": false
+      },
+      {
+        "step": 12,
+        "line": 15,
+        "event": "print",
+        "vars": {
+          "name": "Milo",
+          "deletedBy": "June"
+        },
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": [
+              {
+                "value": "Ava",
+                "suspectId": "Ava"
+              }
+            ]
+          }
+        ],
+        "output": "Noel\nJune\nMilo",
+        "note": "Milo appears on line 3 of the paper record.",
+        "keyMoment": false
+      },
+      {
+        "step": 13,
+        "line": 16,
+        "event": "pop",
+        "vars": {
+          "name": "Ava",
+          "deletedBy": "June"
+        },
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": []
+          }
+        ],
+        "output": "Noel\nJune\nMilo",
+        "note": "Ava backs out through the scanner.",
+        "keyMoment": false
+      },
+      {
+        "step": 14,
+        "line": 17,
+        "event": "print",
+        "vars": {
+          "name": "Ava",
+          "deletedBy": "June"
+        },
+        "structures": [
+          {
+            "id": "tunnel",
+            "type": "stack",
+            "label": "Inspection Tunnel",
+            "items": []
+          }
+        ],
+        "output": "Noel\nJune\nMilo\nAva",
+        "note": "Ava leaves last, tearing a hole in June’s alibi.",
+        "keyMoment": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,573 @@
+{
+  "caseId": "case-007",
+  "title": "A Key for Room Thirteen",
+  "difficulty": "Rookie",
+  "topic": "Queue",
+  "tagline": "One room, two keys and a night clerk on break.",
+  "story": "Four staff took numbered tickets at the key press. Each was served once in strict arrival order. During the third visit someone cut an unauthorized key to room thirteen. Only the customer could operate the press.",
+  "setting": "Bluebird Hotel / 01:10",
+  "suspects": [
+    {
+      "id": "Bess",
+      "name": "Bess Bell",
+      "avatarSeed": "Bess",
+      "role": "Guard",
+      "statement": "I arrived first."
+    },
+    {
+      "id": "Lin",
+      "name": "Lin Crow",
+      "avatarSeed": "Lin",
+      "role": "Runner",
+      "statement": "I arrived just after Bess."
+    },
+    {
+      "id": "Zed",
+      "name": "Zed Gray",
+      "avatarSeed": "Zed",
+      "role": "Mechanic",
+      "statement": "I was the last to arrive."
+    },
+    {
+      "id": "Arlo",
+      "name": "Arlo Vale",
+      "avatarSeed": "Arlo",
+      "role": "Archivist",
+      "statement": "I was second in line on arrival."
+    }
+  ],
+  "clues": [
+    {
+      "id": "c1",
+      "type": "reconstruct",
+      "title": "Service roll",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    String[] log = {\"Bess\", \"Lin\", \"Arlo\", \"Zed\"};\n    for (String name : log) {\n      System.out.println(name);\n    }\n  }\n}",
+      "language": "java",
+      "hint": "A queue serves the oldest ticket first.",
+      "reveal": "Bess, Lin, Arlo, Zed arrived in that order. Arlo was third.",
+      "answer": {
+        "order": ["iBess", "iLin", "iArlo", "iZed"]
+      },
+      "cost": 1,
+      "unlocks": ["c3"],
+      "isRedHerring": false,
+      "options": [],
+      "supports": ["Arlo"],
+      "clears": ["Bess", "Lin", "Zed"],
+      "isDecisive": true,
+      "structure": "queue",
+      "prompt": "Rebuild arrival order from the service log. Place the earliest arrival first.",
+      "question": "Rebuild arrival order from the service log. Place the earliest arrival first.",
+      "slotLabels": ["FIRST IN", "", "", "LAST IN"],
+      "items": [
+        {
+          "id": "iBess",
+          "label": "Bess",
+          "suspectId": "Bess"
+        },
+        {
+          "id": "iLin",
+          "label": "Lin",
+          "suspectId": "Lin"
+        },
+        {
+          "id": "iZed",
+          "label": "Zed",
+          "suspectId": "Zed"
+        },
+        {
+          "id": "iArlo",
+          "label": "Arlo",
+          "suspectId": "Arlo"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "type": "predict_output",
+      "title": "Laundry receipt",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int loads = 7;\n    System.out.println(loads % 4);\n  }\n}",
+      "language": "java",
+      "hint": "Keep the remainder after division by four.",
+      "reveal": "The receipt belongs to the laundry next door.",
+      "answer": {
+        "optionIndex": 3
+      },
+      "cost": 1,
+      "unlocks": [],
+      "isRedHerring": true,
+      "options": ["0", "1", "2", "3"],
+      "supports": [],
+      "clears": [],
+      "isDecisive": false,
+      "expectedOutput": "3",
+      "question": "What number is on this slip?"
+    },
+    {
+      "id": "c3",
+      "type": "interrogation",
+      "title": "Under the desk lamp",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    String[] log = {\"Bess\", \"Lin\", \"Arlo\", \"Zed\"};\n    System.out.println(\"c1=\" + log.length);\n    System.out.println(\"c2=\" + log[2]);\n    System.out.println(\"c3=\" + log[0]);\n  }\n}",
+      "language": "java",
+      "hint": "Trace each print separately. Java starts counting at zero.",
+      "reveal": "Bess misremembered the log. The machine recorded Arlo during the incident.",
+      "answer": {
+        "verdicts": {
+          "c1": false,
+          "c2": true,
+          "c3": false
+        }
+      },
+      "cost": 1,
+      "unlocks": ["c4"],
+      "isRedHerring": false,
+      "options": [],
+      "supports": ["Arlo"],
+      "clears": [],
+      "isDecisive": true,
+      "claims": [
+        {
+          "id": "c1",
+          "text": "The log has 3 entries.",
+          "actual": "4",
+          "claimedValue": "3"
+        },
+        {
+          "id": "c2",
+          "text": "Arlo was at the machine when it happened.",
+          "actual": "Arlo",
+          "claimedValue": "Arlo"
+        },
+        {
+          "id": "c3",
+          "text": "Zed is the first name printed.",
+          "actual": "Bess",
+          "claimedValue": "Zed"
+        }
+      ],
+      "suspectId": "Bess",
+      "intro": "Bess turns the strip over twice before speaking.",
+      "question": "Mark each statement as truth or lie."
+    },
+    {
+      "id": "c4",
+      "type": "alibi_check",
+      "title": "The signed register",
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int slot = 2;\n    System.out.println(slot + 1);\n  }\n}",
+      "language": "java",
+      "hint": "Compare the signed statements with arrival order.",
+      "reveal": "Arlo signed a false statement about arriving second.",
+      "answer": {
+        "suspectId": "Arlo"
+      },
+      "cost": 1,
+      "unlocks": [],
+      "isRedHerring": false,
+      "options": [],
+      "supports": ["Arlo"],
+      "clears": [],
+      "isDecisive": true,
+      "question": "Whose arrival statement contradicts the reconstructed register?"
+    }
+  ],
+  "solution": {
+    "culprit": "Arlo",
+    "reasoning": "Arlo arrived third. The queue kept arrival order, putting Arlo alone at the press during the third visit. The claim of arriving second contradicts the log."
+  },
+  "actionPoints": 5,
+  "xpReward": 200,
+  "isPublished": true,
+  "unlockRank": "Rookie",
+  "order": 7,
+  "concept": {
+    "name": "Queue / FIFO",
+    "summary": "First in, first out. Queue.offer adds a ticket at the back and poll serves the oldest ticket at the front."
+  },
+  "contentVersion": 1,
+  "replay": {
+    "language": "java",
+    "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Queue<String> queue = new LinkedList<>();\n    queue.offer(\"Bess\");\n    queue.offer(\"Lin\");\n    queue.offer(\"Arlo\");\n    queue.offer(\"Zed\");\n    String name = queue.poll();\n    System.out.println(name);\n    name = queue.poll();\n    System.out.println(name);\n    name = queue.poll();\n    String keyVisit = name;\n    System.out.println(name);\n    name = queue.poll();\n    System.out.println(name);\n  }\n}",
+    "expectedOutput": "Bess\nLin\nArlo\nZed",
+    "steps": [
+      {
+        "step": 1,
+        "line": 4,
+        "event": "start",
+        "vars": {},
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Key press",
+            "items": []
+          }
+        ],
+        "output": "",
+        "note": "Midnight strikes above an empty ticket lane.",
+        "keyMoment": false
+      },
+      {
+        "step": 2,
+        "line": 5,
+        "event": "enqueue",
+        "vars": {},
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Key press",
+            "items": [
+              {
+                "value": "Bess",
+                "suspectId": "Bess"
+              }
+            ],
+            "highlight": {
+              "index": 0,
+              "kind": "enqueue"
+            }
+          }
+        ],
+        "output": "",
+        "note": "Bess takes the first ticket under the station clock.",
+        "keyMoment": false
+      },
+      {
+        "step": 3,
+        "line": 6,
+        "event": "enqueue",
+        "vars": {},
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Key press",
+            "items": [
+              {
+                "value": "Bess",
+                "suspectId": "Bess"
+              },
+              {
+                "value": "Lin",
+                "suspectId": "Lin"
+              }
+            ],
+            "highlight": {
+              "index": 1,
+              "kind": "enqueue"
+            }
+          }
+        ],
+        "output": "",
+        "note": "Lin joins the line behind Bess.",
+        "keyMoment": false
+      },
+      {
+        "step": 4,
+        "line": 7,
+        "event": "enqueue",
+        "vars": {},
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Key press",
+            "items": [
+              {
+                "value": "Bess",
+                "suspectId": "Bess"
+              },
+              {
+                "value": "Lin",
+                "suspectId": "Lin"
+              },
+              {
+                "value": "Arlo",
+                "suspectId": "Arlo"
+              }
+            ],
+            "highlight": {
+              "index": 2,
+              "kind": "enqueue"
+            }
+          }
+        ],
+        "output": "",
+        "note": "Arlo slips into third place under a broken light.",
+        "keyMoment": false
+      },
+      {
+        "step": 5,
+        "line": 8,
+        "event": "enqueue",
+        "vars": {},
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Key press",
+            "items": [
+              {
+                "value": "Bess",
+                "suspectId": "Bess"
+              },
+              {
+                "value": "Lin",
+                "suspectId": "Lin"
+              },
+              {
+                "value": "Arlo",
+                "suspectId": "Arlo"
+              },
+              {
+                "value": "Zed",
+                "suspectId": "Zed"
+              }
+            ],
+            "highlight": {
+              "index": 3,
+              "kind": "enqueue"
+            }
+          }
+        ],
+        "output": "",
+        "note": "Zed takes the last ticket before the gates close.",
+        "keyMoment": false
+      },
+      {
+        "step": 6,
+        "line": 9,
+        "event": "dequeue",
+        "vars": {
+          "name": "Bess"
+        },
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Key press",
+            "items": [
+              {
+                "value": "Lin",
+                "suspectId": "Lin"
+              },
+              {
+                "value": "Arlo",
+                "suspectId": "Arlo"
+              },
+              {
+                "value": "Zed",
+                "suspectId": "Zed"
+              }
+            ]
+          }
+        ],
+        "output": "",
+        "note": "Bess steps up to the key press.",
+        "keyMoment": false
+      },
+      {
+        "step": 7,
+        "line": 10,
+        "event": "print",
+        "vars": {
+          "name": "Bess"
+        },
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Key press",
+            "items": [
+              {
+                "value": "Lin",
+                "suspectId": "Lin"
+              },
+              {
+                "value": "Arlo",
+                "suspectId": "Arlo"
+              },
+              {
+                "value": "Zed",
+                "suspectId": "Zed"
+              }
+            ]
+          }
+        ],
+        "output": "Bess",
+        "note": "Bess appears on line 1 of the paper record.",
+        "keyMoment": false
+      },
+      {
+        "step": 8,
+        "line": 11,
+        "event": "dequeue",
+        "vars": {
+          "name": "Lin"
+        },
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Key press",
+            "items": [
+              {
+                "value": "Arlo",
+                "suspectId": "Arlo"
+              },
+              {
+                "value": "Zed",
+                "suspectId": "Zed"
+              }
+            ]
+          }
+        ],
+        "output": "Bess",
+        "note": "Lin steps up to the key press.",
+        "keyMoment": false
+      },
+      {
+        "step": 9,
+        "line": 12,
+        "event": "print",
+        "vars": {
+          "name": "Lin"
+        },
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Key press",
+            "items": [
+              {
+                "value": "Arlo",
+                "suspectId": "Arlo"
+              },
+              {
+                "value": "Zed",
+                "suspectId": "Zed"
+              }
+            ]
+          }
+        ],
+        "output": "Bess\nLin",
+        "note": "Lin appears on line 2 of the paper record.",
+        "keyMoment": false
+      },
+      {
+        "step": 10,
+        "line": 13,
+        "event": "dequeue",
+        "vars": {
+          "name": "Arlo"
+        },
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Key press",
+            "items": [
+              {
+                "value": "Zed",
+                "suspectId": "Zed"
+              }
+            ]
+          }
+        ],
+        "output": "Bess\nLin",
+        "note": "Arlo steps up to the key press.",
+        "keyMoment": false
+      },
+      {
+        "step": 11,
+        "line": 14,
+        "event": "assign",
+        "vars": {
+          "name": "Arlo",
+          "keyVisit": "Arlo"
+        },
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Key press",
+            "items": [
+              {
+                "value": "Zed",
+                "suspectId": "Zed"
+              }
+            ]
+          }
+        ],
+        "output": "Bess\nLin",
+        "note": "An extra key is cut during Arlo’s visit.",
+        "keyMoment": true
+      },
+      {
+        "step": 12,
+        "line": 15,
+        "event": "print",
+        "vars": {
+          "name": "Arlo",
+          "keyVisit": "Arlo"
+        },
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Key press",
+            "items": [
+              {
+                "value": "Zed",
+                "suspectId": "Zed"
+              }
+            ]
+          }
+        ],
+        "output": "Bess\nLin\nArlo",
+        "note": "Arlo appears on line 3 of the paper record.",
+        "keyMoment": false
+      },
+      {
+        "step": 13,
+        "line": 16,
+        "event": "dequeue",
+        "vars": {
+          "name": "Zed",
+          "keyVisit": "Arlo"
+        },
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Key press",
+            "items": []
+          }
+        ],
+        "output": "Bess\nLin\nArlo",
+        "note": "Zed steps up to the key press.",
+        "keyMoment": false
+      },
+      {
+        "step": 14,
+        "line": 17,
+        "event": "print",
+        "vars": {
+          "name": "Zed",
+          "keyVisit": "Arlo"
+        },
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Key press",
+            "items": []
+          }
+        ],
+        "output": "Bess\nLin\nArlo\nZed",
+        "note": "Zed closes the record, disproving Arlo’s alibi.",
+        "keyMoment": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,543 @@
+{
+  "caseId": "case-002",
+  "title": "The Ticket Counter Murder",
+  "difficulty": "Rookie",
+  "topic": "Queue",
+  "tagline": "Four tickets. One fatal call at window nine.",
+  "story": "At midnight, the last train rattled out of Union Station. A clerk lay dead behind window nine. The booth sealed automatically after each visitor. A working pulse monitor recorded the fatal blow during the third visit. Four passengers took tickets in the logged order. Nobody skipped a turn.",
+  "setting": "Union Station · 00:00 · Platform fog",
+  "suspects": [
+    {
+      "name": "Eva Moss",
+      "id": "Eva",
+      "avatarSeed": "Eva Moss",
+      "role": "Singer",
+      "statement": "My ticket was called before Ira’s."
+    },
+    {
+      "name": "Ira Reed",
+      "id": "Ira",
+      "avatarSeed": "Ira Reed",
+      "role": "Porter",
+      "statement": "I went second, right after Eva."
+    },
+    {
+      "name": "Lou Kane",
+      "id": "Lou",
+      "avatarSeed": "Lou Kane",
+      "role": "Courier",
+      "statement": "I was the last person called."
+    },
+    {
+      "name": "Kit Wells",
+      "id": "Kit",
+      "avatarSeed": "Kit Wells",
+      "role": "Student",
+      "statement": "I went in after Lou."
+    }
+  ],
+  "clues": [
+    {
+      "id": "c1",
+      "type": "predict_output",
+      "title": "The access log",
+      "cost": 1,
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Queue<String> queue = new LinkedList<>();\n    queue.offer(\"Eva\");\n    queue.offer(\"Ira\");\n    queue.offer(\"Lou\");\n    queue.offer(\"Kit\");\n    System.out.println(queue.poll());\n  }\n}",
+      "language": "java",
+      "question": "Which name does poll() print on the access terminal?",
+      "options": ["Eva", "Ira", "Lou", "Kit"],
+      "answer": {
+        "optionIndex": 0
+      },
+      "hint": "offer adds to the back. Which ticket does poll remove?",
+      "isRedHerring": false,
+      "unlocks": ["c3"],
+      "reveal": "Eva was called first. The desk takes the oldest ticket.",
+      "expectedOutput": "Eva",
+      "supports": [],
+      "clears": ["Eva"],
+      "isDecisive": false
+    },
+    {
+      "id": "c2",
+      "type": "predict_output",
+      "title": "Maintenance relay",
+      "cost": 1,
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Queue<Integer> queue = new LinkedList<>();\n    queue.offer(17);\n    queue.offer(22);\n    queue.offer(31);\n    queue.poll();\n    queue.offer(45);\n    System.out.println(queue.poll());\n  }\n}",
+      "language": "java",
+      "question": "Which maintenance ID does the second poll() return?",
+      "options": ["17", "22", "31", "45"],
+      "answer": {
+        "optionIndex": 1
+      },
+      "hint": "Track the front after the first poll.",
+      "isRedHerring": true,
+      "unlocks": [],
+      "reveal": "Repair 22 reached the service desk next. These numbers belong to maintenance.",
+      "expectedOutput": "22",
+      "supports": [],
+      "clears": [],
+      "isDecisive": false
+    },
+    {
+      "id": "c3",
+      "type": "find_bug",
+      "title": "Dispatch routine",
+      "cost": 1,
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Queue<String> queue = new LinkedList<>();\n    queue.offer(\"Eva\");\n    queue.offer(\"Ira\");\n    queue.offer(\"Lou\");\n    queue.offer(\"Kit\");\n    while (queue.size() > 1) {\n      System.out.println(queue.poll());\n    }\n  }\n}",
+      "language": "java",
+      "question": "Select the faulty line and the replacement that prints every name exactly once without an extra removal.",
+      "options": [
+        "while (queue.size() > 2) {",
+        "while (!queue.isEmpty()) {",
+        "while (queue.size() == 1) {"
+      ],
+      "answer": {
+        "line": 9,
+        "fixIndex": 1
+      },
+      "hint": "What happens to the loop when size() reaches one?",
+      "isRedHerring": false,
+      "unlocks": ["c4"],
+      "reveal": "The original loop dropped the final ticket. The fixed order is Eva, Ira, Lou, Kit.",
+      "fixOptions": [
+        {
+          "label": "while (queue.size() > 2) {",
+          "replacement": "    while (queue.size() > 2) {"
+        },
+        {
+          "label": "while (!queue.isEmpty()) {",
+          "replacement": "    while (!queue.isEmpty()) {"
+        },
+        {
+          "label": "while (queue.size() == 1) {",
+          "replacement": "    while (queue.size() == 1) {"
+        }
+      ],
+      "expectedOutputAfterFix": "Eva\nIra\nLou\nKit",
+      "supports": ["Lou"],
+      "clears": [],
+      "isDecisive": true
+    },
+    {
+      "id": "c4",
+      "type": "alibi_check",
+      "title": "The missing minute",
+      "cost": 2,
+      "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Queue<String> queue = new LinkedList<>();\n    queue.offer(\"Eva\");\n    queue.offer(\"Ira\");\n    queue.offer(\"Lou\");\n    queue.offer(\"Kit\");\n    int incident = 3;\n    for (int n = 1; !queue.isEmpty(); n++) {\n      String name = queue.poll();\n      if (n == incident) System.out.println(name);\n    }\n  }\n}",
+      "language": "java",
+      "question": "The fatal visit is marked by incident. Whose testimony conflicts with the Java log?",
+      "options": ["Eva Moss", "Ira Reed", "Lou Kane", "Kit Wells"],
+      "answer": {
+        "suspectId": "Lou"
+      },
+      "hint": "Follow each poll() until n reaches incident.",
+      "isRedHerring": false,
+      "unlocks": [],
+      "reveal": "Lou was called third, during the fatal visit. His claim to be last is false.",
+      "supports": ["Lou"],
+      "clears": [],
+      "isDecisive": true
+    }
+  ],
+  "solution": {
+    "culprit": "Lou",
+    "reasoning": "FIFO preserves arrival order. Eva, Ira, Lou, Kit left in that sequence. Only Lou Kane had access at the recorded time."
+  },
+  "actionPoints": 5,
+  "xpReward": 200,
+  "isPublished": true,
+  "unlockRank": "Rookie",
+  "order": 2,
+  "concept": {
+    "name": "Queue / FIFO",
+    "summary": "First in, first out. Queue.offer adds a ticket at the back and poll serves the oldest ticket at the front."
+  },
+  "contentVersion": 3,
+  "replay": {
+    "language": "java",
+    "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Queue<String> queue = new LinkedList<>();\n    queue.offer(\"Eva\");\n    queue.offer(\"Ira\");\n    queue.offer(\"Lou\");\n    queue.offer(\"Kit\");\n    String name = queue.poll();\n    System.out.println(name);\n    name = queue.poll();\n    System.out.println(name);\n    name = queue.poll();\n    String fatalVisit = name;\n    System.out.println(name);\n    name = queue.poll();\n    System.out.println(name);\n  }\n}",
+    "expectedOutput": "Eva\nIra\nLou\nKit",
+    "steps": [
+      {
+        "step": 1,
+        "line": 4,
+        "event": "start",
+        "vars": {},
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Window Nine",
+            "items": []
+          }
+        ],
+        "output": "",
+        "note": "Midnight strikes above an empty ticket lane.",
+        "keyMoment": false
+      },
+      {
+        "step": 2,
+        "line": 5,
+        "event": "enqueue",
+        "vars": {},
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Window Nine",
+            "items": [
+              {
+                "value": "Eva",
+                "suspectId": "Eva"
+              }
+            ],
+            "highlight": {
+              "index": 0,
+              "kind": "enqueue"
+            }
+          }
+        ],
+        "output": "",
+        "note": "Eva takes the first ticket under the station clock.",
+        "keyMoment": false
+      },
+      {
+        "step": 3,
+        "line": 6,
+        "event": "enqueue",
+        "vars": {},
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Window Nine",
+            "items": [
+              {
+                "value": "Eva",
+                "suspectId": "Eva"
+              },
+              {
+                "value": "Ira",
+                "suspectId": "Ira"
+              }
+            ],
+            "highlight": {
+              "index": 1,
+              "kind": "enqueue"
+            }
+          }
+        ],
+        "output": "",
+        "note": "Ira joins the line behind Eva.",
+        "keyMoment": false
+      },
+      {
+        "step": 4,
+        "line": 7,
+        "event": "enqueue",
+        "vars": {},
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Window Nine",
+            "items": [
+              {
+                "value": "Eva",
+                "suspectId": "Eva"
+              },
+              {
+                "value": "Ira",
+                "suspectId": "Ira"
+              },
+              {
+                "value": "Lou",
+                "suspectId": "Lou"
+              }
+            ],
+            "highlight": {
+              "index": 2,
+              "kind": "enqueue"
+            }
+          }
+        ],
+        "output": "",
+        "note": "Lou slips into third place under a broken light.",
+        "keyMoment": false
+      },
+      {
+        "step": 5,
+        "line": 8,
+        "event": "enqueue",
+        "vars": {},
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Window Nine",
+            "items": [
+              {
+                "value": "Eva",
+                "suspectId": "Eva"
+              },
+              {
+                "value": "Ira",
+                "suspectId": "Ira"
+              },
+              {
+                "value": "Lou",
+                "suspectId": "Lou"
+              },
+              {
+                "value": "Kit",
+                "suspectId": "Kit"
+              }
+            ],
+            "highlight": {
+              "index": 3,
+              "kind": "enqueue"
+            }
+          }
+        ],
+        "output": "",
+        "note": "Kit takes the last ticket before the gates close.",
+        "keyMoment": false
+      },
+      {
+        "step": 6,
+        "line": 9,
+        "event": "dequeue",
+        "vars": {
+          "name": "Eva"
+        },
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Window Nine",
+            "items": [
+              {
+                "value": "Ira",
+                "suspectId": "Ira"
+              },
+              {
+                "value": "Lou",
+                "suspectId": "Lou"
+              },
+              {
+                "value": "Kit",
+                "suspectId": "Kit"
+              }
+            ]
+          }
+        ],
+        "output": "",
+        "note": "Eva steps up to window nine.",
+        "keyMoment": false
+      },
+      {
+        "step": 7,
+        "line": 10,
+        "event": "print",
+        "vars": {
+          "name": "Eva"
+        },
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Window Nine",
+            "items": [
+              {
+                "value": "Ira",
+                "suspectId": "Ira"
+              },
+              {
+                "value": "Lou",
+                "suspectId": "Lou"
+              },
+              {
+                "value": "Kit",
+                "suspectId": "Kit"
+              }
+            ]
+          }
+        ],
+        "output": "Eva",
+        "note": "Eva appears on line 1 of the paper record.",
+        "keyMoment": false
+      },
+      {
+        "step": 8,
+        "line": 11,
+        "event": "dequeue",
+        "vars": {
+          "name": "Ira"
+        },
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Window Nine",
+            "items": [
+              {
+                "value": "Lou",
+                "suspectId": "Lou"
+              },
+              {
+                "value": "Kit",
+                "suspectId": "Kit"
+              }
+            ]
+          }
+        ],
+        "output": "Eva",
+        "note": "Ira steps up to window nine.",
+        "keyMoment": false
+      },
+      {
+        "step": 9,
+        "line": 12,
+        "event": "print",
+        "vars": {
+          "name": "Ira"
+        },
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Window Nine",
+            "items": [
+              {
+                "value": "Lou",
+                "suspectId": "Lou"
+              },
+              {
+                "value": "Kit",
+                "suspectId": "Kit"
+              }
+            ]
+          }
+        ],
+        "output": "Eva\nIra",
+        "note": "Ira appears on line 2 of the paper record.",
+        "keyMoment": false
+      },
+      {
+        "step": 10,
+        "line": 13,
+        "event": "dequeue",
+        "vars": {
+          "name": "Lou"
+        },
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Window Nine",
+            "items": [
+              {
+                "value": "Kit",
+                "suspectId": "Kit"
+              }
+            ]
+          }
+        ],
+        "output": "Eva\nIra",
+        "note": "Lou steps up to window nine.",
+        "keyMoment": false
+      },
+      {
+        "step": 11,
+        "line": 14,
+        "event": "assign",
+        "vars": {
+          "name": "Lou",
+          "fatalVisit": "Lou"
+        },
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Window Nine",
+            "items": [
+              {
+                "value": "Kit",
+                "suspectId": "Kit"
+              }
+            ]
+          }
+        ],
+        "output": "Eva\nIra",
+        "note": "The pulse monitor goes silent during Lou’s visit.",
+        "keyMoment": true
+      },
+      {
+        "step": 12,
+        "line": 15,
+        "event": "print",
+        "vars": {
+          "name": "Lou",
+          "fatalVisit": "Lou"
+        },
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Window Nine",
+            "items": [
+              {
+                "value": "Kit",
+                "suspectId": "Kit"
+              }
+            ]
+          }
+        ],
+        "output": "Eva\nIra\nLou",
+        "note": "Lou appears on line 3 of the paper record.",
+        "keyMoment": false
+      },
+      {
+        "step": 13,
+        "line": 16,
+        "event": "dequeue",
+        "vars": {
+          "name": "Kit",
+          "fatalVisit": "Lou"
+        },
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Window Nine",
+            "items": []
+          }
+        ],
+        "output": "Eva\nIra\nLou",
+        "note": "Kit steps up to window nine.",
+        "keyMoment": false
+      },
+      {
+        "step": 14,
+        "line": 17,
+        "event": "print",
+        "vars": {
+          "name": "Kit",
+          "fatalVisit": "Lou"
+        },
+        "structures": [
+          {
+            "id": "counter",
+            "type": "queue",
+            "label": "Window Nine",
+            "items": []
+          }
+        ],
+        "output": "Eva\nIra\nLou\nKit",
+        "note": "Kit closes the record, disproving Lou’s alibi.",
+        "keyMoment": true
+      }
+    ]
+  }
+}

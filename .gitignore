@@ -1,0 +1,28 @@
+node_modules/
+dist/
+.env
+.local-mongo/
+*.log
+
+playwright-report/
+test-results/
+.lighthouseci/
+lh-report/
+.env.*
+!.env.example
+
+# Local documentation, reports and screenshots
+/docs/
+*.md
+*.pdf
+*.doc
+*.docx
+*.odt
+*.rtf
+*.ppt
+*.pptx
+*.xls
+*.xlsx
+
+# Local database backups
+/backups/

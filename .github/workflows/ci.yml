@@ -1,0 +1,38 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongo-${{ runner.os }}-${{ hashFiles('server/package-lock.json') }}
+      - run: |
+          for app in server client; do
+            (cd "$app" && npm ci && npm run lint && npx prettier --check . && npm test && npm audit --omit=dev --audit-level=high)
+          done
+      - run: cd server && npm run seed:build -- --check && npm run economy:check && npm run case:lint && npm run case:verify-java
+      - run: cd client && npm run build && npm run budget
+      - run: cd client && npx playwright install --with-deps chromium && npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright
+          path: client/playwright-report
+      - run: cd client && npm run lighthouse
+      - run: docker build ./server && docker build ./client

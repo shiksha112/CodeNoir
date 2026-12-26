@@ -1,0 +1,1 @@
+{"name":"codenoir","private":true,"type":"module","scripts":{"daily:preview":"npm --prefix server run daily:preview --","smoke":"node scripts/smoke.js","docs:screens":"npm --prefix client run screens"}}
